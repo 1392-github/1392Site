@@ -1,0 +1,14 @@
+from flask import *
+
+from werkzeug.middleware.dispatcher import DispatcherMiddleware
+from werkzeug.middleware.proxy_fix import ProxyFix
+from werkzeug.serving import run_simple
+
+root_app = Flask(__name__)
+@root_app.route("/")
+def root():
+    return render_template("root.html")
+
+app = ProxyFix(DispatcherMiddleware(root_app, {}), x_for=1, x_host=1, x_port=1, x_prefix=1, x_proto=1)
+if __name__ == "__main__":
+    run_simple("127.0.0.1", 5000, app, use_reloader=True, use_debugger=True)
