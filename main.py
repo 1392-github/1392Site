@@ -5,6 +5,9 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.serving import run_simple
 
 root_app = Flask(__name__)
+@root_app.errorhandler(404)
+def error_404(_):
+    return render_template("404.html", url = request.url, chounwiki = "https://1392year1.pythonanywhere.com" + request.full_path.rstrip("?")), 404
 @root_app.route("/")
 def root():
     return render_template("root.html")
