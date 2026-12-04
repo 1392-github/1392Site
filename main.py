@@ -12,6 +12,10 @@ def error_404(_):
 def root():
     return render_template("root.html")
 
+if __name__ == "__main__":
+    root_app.config['TEMPLATES_AUTO_RELOAD'] = True
+    root_app.jinja_env.auto_reload = True
+
 app = ProxyFix(DispatcherMiddleware(root_app, {}), x_for=1, x_host=1, x_port=1, x_prefix=1, x_proto=1)
 if __name__ == "__main__":
     run_simple("127.0.0.1", 5000, app, use_reloader=True, use_debugger=True)
