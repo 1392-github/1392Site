@@ -15,8 +15,8 @@ def root():
     return render_template("root.html")
 
 if __name__ == "__main__":
-    root_app.config['TEMPLATES_AUTO_RELOAD'] = True
-    root_app.jinja_env.auto_reload = True
+    guryehs.debug = True
+    root_app.debug = True
 
 app = ProxyFix(DispatcherMiddleware(root_app, {
         "/guryehs": guryehs
