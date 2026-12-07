@@ -4,8 +4,102 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>구례고학생들</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='reset.css') }}">
+    <style>
+        a {
+            all: unset;
+            cursor: pointer;
+        }
+        header {
+            background-color: #404040;
+        }
+        .header-inner {
+            display: flex;
+            margin: 0 auto;
+            width: 100%;
+            max-width: 1280px;
+            height: 50px;
+            justify-content: space-between;
+        }
+        .header-left, .header-right {
+            display: flex;
+            column-gap: 50px;
+            align-items: center;
+        }
+        .header-item {
+            color: white;
+            font-size: 18px;
+        }
+        .logo {
+            color: white;
+            font-size: 30px;
+            padding: 0 10px;
+        }
+        footer {
+            background-color: #002060;
+        }
+        .footer-inner {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 20px 0;
+            color: white;
+        }
+        .privacy {
+            font-weight: bold;
+        }
+        main {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+    </style>
+    {% block css %}{% endblock %}
 </head>
 <body>
-    
+    <header>
+        <div class="header-inner">
+            <div class="header-left">
+                <a href="{{ url_for('root') }}" class="logo">구례고학생들</a>
+                <a href="" class="header-item">공지사항</a>
+            </div>
+            <div class="header-right">
+                <div class="header-item" style="font-size: 15px">
+                    {% if login %}
+                    {{ username }}
+                    {% else %}
+                    (비회원)
+                    {% endif %}
+                </div>
+                {% if login %}
+                <a href="#" class="header-item">로그아웃</a>
+                {% else %}
+                <a href="#" class="header-item">로그인</a>
+                {% endif %}
+                <a href="#" class="header-item">회원가입</a>
+            </div>
+        </div>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <footer>
+        <div class="footer-inner">
+            <p>
+                이 페이지는 구례고등학교 공식 홈페이지가 아니며, 구례고등학교에서 운영하지 않습니다.<br>
+                본 사이트 및 게시된 내용에 관해 구례고등학교에 문의하지 마시기 바랍니다.
+            </p>
+            <p>
+                개발, 운영: 조운혁 <a href="mailto:ujo1033@gmail.com">(ujo1033@gmail.com)</a>
+            </p>
+            <p>
+                <a href="#" class="privacy">개인정보 처리방침</a> | <a href="#">이용약관</a> | <a href="#">문의</a> | <a href="#">라이선스</a>
+            </p>
+            <p>
+                © 2026 조운혁 (CC BY 4.0, "조운혁"외 제3자가 작성한 게시글 제외)
+            </p>
+        </div>
+    </footer>
+    {% block js %}{% endblock %}
 </body>
 </html>
