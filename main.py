@@ -1,8 +1,10 @@
+from dotenv import load_dotenv
 from flask import *
-
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.serving import run_simple
+
+load_dotenv()
 
 from guryehs import app as guryehs
 
