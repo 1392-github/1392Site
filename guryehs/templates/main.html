@@ -13,16 +13,18 @@
     }
     .main-grid {
         display: grid;
+        grid-template-rows: 50px auto 50px auto;
         grid-template-columns: repeat(3, 1fr);
-        grid-template-rows: 50px auto;
         gap: 16px;
-        margin-top: 16px; /* 맨 위에도 16px 여백 적용 */
+        margin: 16px 0; /* 맨 위, 아래에도 16px 여백 적용 */
     }
-    .meal-title {
-        grid-column: 1 / 4;
+    .menu-title {
         text-align: center;
         font-size: 30px;
         font-weight: bold;
+    }
+    .meal-title {
+        grid-column: 1 / 4;
     }
     .meal-card {
         text-align: center;
@@ -36,6 +38,41 @@
         border: 2px solid blue;
         padding: 3px;
     }
+    .meal-content {
+        margin-bottom: 0;
+    }
+    .timetable-title {
+        grid-row: 3;
+        grid-column: 1 / 2;
+    }
+    .schedule-title {
+        grid-row: 3;
+        grid-column: 2 / 4;
+    }
+    .timetable-card {
+        grid-row: 4;
+        grid-column: 1 / 2;
+        display: grid;
+        /*grid-template-rows: repeat(2, auto);*/
+        grid-template-rows: 30px auto;
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .timetable-table {
+        grid-column: 1 / 3;
+        table-layout: fixed;
+    }
+    .timetable-table th, .timetable-table td {
+        text-align: center;
+        vertical-align: middle;
+        word-break: keep-all;
+    }
+    .tablerow-col-period {
+        width: 28px;
+    }
+    .schedule-card {
+        grid-row: 4;
+        grid-column: 2 / 4;
+    }
 </style>
 {% endblock %}
 
@@ -44,7 +81,7 @@
 「구례고학생들」은 조운혁이 제작한 구례고등학교 학생 커뮤니티로, 구례고등학교 공식 홈페이지가 아닙니다.<br>
 이 사이트는 아직 개발 중으로, 완성된 사이트가 아니며 일부 기능이 누락되었을 수 있습니다.
 <div class="main-grid">
-    <div class="meal-title">
+    <div class="menu-title meal-title">
         🍽️ 오늘의 학교 급식
     </div>
     <div class="meal-card">
@@ -52,25 +89,62 @@
         {% if meal[0][0] is not none %}
         <span class="meal-kcal">{{ meal[0][0] }}</span>
         {% endif %}
-        <p>{{ meal[0][1]|safe }}</p>
+        <p class="meal-content">{{ meal[0][1]|safe }}</p>
     </div>
     <div class="meal-card">
         <p class="meal-name">중식</p>
         {% if meal[1][0] is not none %}
         <span class="meal-kcal">{{ meal[1][0] }}</span>
         {% endif %}
-        <p>{{ meal[1][1]|safe }}</p>
+        <p class="meal-content">{{ meal[1][1]|safe }}</p>
     </div>
     <div class="meal-card">
         <p class="meal-name">석식</p>
         {% if meal[2][0] is not none %}
         <span class="meal-kcal">{{ meal[2][0] }}</span>
         {% endif %}
-        <p>{{ meal[2][1]|safe }}</p>
+        <p class="meal-content">{{ meal[2][1]|safe }}</p>
+    </div>
+    <div class="menu-title timetable-title">
+        ⏰ 이번 주 시간표
+    </div>
+    <div class="timetable-card">
+        <select id="timetable-grade">
+            <option value="1">1학년</option>
+            <option value="2">2학년</option>
+            <option value="3">3학년</option>
+        </select>
+        <select id="timetable-class">
+            <option value="1">1반</option>
+            <option value="2">2반</option>
+            <option value="3">3반</option>
+            <option value="4">4반</option>
+        </select>
+        {{ timetables|safe }}
+    </div>
+    <div class="menu-title schedule-title">
+        📅 이번 달 학사 일정
+    </div>
+    <div class="schedule-card">
+
     </div>
 </div>
 {% endblock %}
 
 {% block js %}
+<script>
+    var selectGrade = document.getElementById("timetable-grade");
+    var selectClass = document.getElementById("timetable-class");
+    var timeTables = document.querySelectorAll(".timetable-table");
 
+    function onGradeOrClassChanged() {
+        var cla = selectGrade.value + selectClass.value;
+        timeTables.forEach(function (e) {
+            e.hidden = e.dataset.classNo != cla;
+        })
+    }
+
+    selectGrade.addEventListener("change", onGradeOrClassChanged);
+    selectClass.addEventListener("change", onGradeOrClassChanged);
+</script>
 {% endblock %}
