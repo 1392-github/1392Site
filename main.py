@@ -1,5 +1,10 @@
+import hashlib
+import os
+import subprocess
+
 from dotenv import load_dotenv
 from flask import *
+import requests
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.serving import run_simple
@@ -15,6 +20,20 @@ def error_404(_):
 @root_app.route("/")
 def root():
     return render_template("root.html")
+@root_app.route("/update", methods = ["GET", "POST"])
+def update():
+    if request.method == "POST":
+        if hashlib.sha256(request.form["password"].encode("utf-8")).hexdigest() != os.getenv("UPDATE_PASSWORD"):
+            abort(403)
+        if "restart" in request.form:
+            requests.post(f"https://www.pythonanywhere.com/api/v0/user/1392year/webapps/1392year.pythonanywhere.com/reload/", 
+                          headers={"Authorization": "Token " + os.getenv("API_TOKEN")})
+            return redirect("/")
+        else:
+            p = subprocess.Popen(["git", "pull", "origin", "main"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            r = p.communicate()[0]
+            return render_template("update_result.html", password = request.form["password"], result = r.decode("utf-8"))
+    return render_template("update.html")
 
 if __name__ == "__main__":
     guryehs.debug = True

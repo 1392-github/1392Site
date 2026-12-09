@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>업데이트 결과</title>
+</head>
+<body>
+    <pre>{{ result }}</pre>
+    <form method="post">
+        <input type="hidden" name="password" value="{{ password }}">
+        <input type="hidden" name="restart" value="1">
+        <input type="submit" value="재시작">
+    </form>
+</body>
+</html>
