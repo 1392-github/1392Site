@@ -15,6 +15,7 @@
         display: grid;
         grid-template-rows: 50px auto 50px auto;
         grid-template-columns: repeat(3, 1fr);
+        align-items: start;
         gap: 16px;
         margin: 16px 0; /* 맨 위, 아래에도 16px 여백 적용 */
     }
@@ -73,6 +74,12 @@
         grid-row: 4;
         grid-column: 2 / 4;
     }
+    .schedule-saturday {
+        color: blue;
+    }
+    .schedule-sunday {
+        color: red;
+    }
 </style>
 {% endblock %}
 
@@ -125,9 +132,7 @@
     <div class="menu-title schedule-title">
         📅 이번 달 학사 일정
     </div>
-    <div class="schedule-card">
-
-    </div>
+    {{ schedules|safe }}
 </div>
 {% endblock %}
 

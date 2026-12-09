@@ -1,3 +1,4 @@
+import calendar
 import os
 from datetime import date, datetime, timedelta
 
@@ -23,9 +24,10 @@ timetables_index = {
 }
 timetables_start = [0, -1, -2, -3, -4, 2, 1]
 timetables_end = [4, 3, 2, 1, 0, 6, 5]
+schedules = ""
 
 def update_neis_api(ignore_cache=False):
-    global meal, neis_day, timetables
+    global neis_day, meal, timetables, schedules
     today = date.today()
     if ignore_cache or neis_day != today:
         neis_day = today
@@ -89,3 +91,33 @@ def update_neis_api(ignore_cache=False):
             error = True
         timetables = render_template("timetables.html", start = start.strftime("%Y-%m-%d"), end = end.strftime("%Y-%m-%d"),
                                      timetables = tables, error = error)
+        # 학사일정 가져오기
+        year = today.year
+        month = today.month
+        _, days = calendar.monthrange(year, month)
+        schs = []
+        schs2 = []
+        for i in range(1, days+1):
+            schs.append([i, date(year, month, i).weekday(), ""])
+            schs2.append([])
+        try:
+            result = requests.get("https://open.neis.go.kr/hub/SchoolSchedule", params={"Key": os.getenv("NEIS_API_KEY"), "Type": "json",
+            "ATPT_OFCDC_SC_CODE": os.getenv("ATPT_OFCDC_SC_CODE"), "SD_SCHUL_CODE": os.getenv("SD_SCHUL_CODE"),
+            "AA_FROM_YMD": f"{year}{month:02d}01", "AA_TO_YMD": f"{year}{month:02d}{days:02d}"}).json()
+            if "SchoolSchedule" in result:
+                for i in result["SchoolSchedule"][1]["row"]:
+                    event = i["EVENT_NM"]
+                    grade = [i["ONE_GRADE_EVENT_YN"]=="Y",i["TW_GRADE_EVENT_YN"]=="Y",i["THREE_GRADE_EVENT_YN"]=="Y"]
+                    if not all(grade):
+                        event += f'({", ".join((str(x+1) for x in range(3) if grade[x]))}학년)'
+                    schs2[int(i["AA_YMD"][-2:])-1].append(event)
+                for i in range(len(schs2)):
+                    schs[i][2] = ", ".join(schs2[i])
+            else:
+                code = result["RESULT"]["CODE"]
+                if code != "INFO-200":
+                    raise Exception(f'{code}: {result["RESULT"]["MESSAGE"]}')
+        except Exception as e:
+            print("학사일정 가져오기 오류:", e)
+            schs[0][2] = "내부 오류가 발생했습니다. 관리자에게 문의해주세요."
+        schedules = render_template("schedules.html", month = f"{year}년 {month}월", schedules = schs)
