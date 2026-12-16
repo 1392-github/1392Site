@@ -1,0 +1,305 @@
+{% extends "master.html" %}
+
+{% block css %}
+<style>
+    .phase2-table {
+        width: 100%;
+    }
+    .phase2-table, .phase2-table th, .phase2-table td {
+        border-color: #ccc;
+    }
+    .required-symbol {
+        color: red;
+    }
+    .duplicate-id-check {
+        background-color: gray;
+        color: white;
+    }
+    .previous-phase {
+        margin-top: 16px;
+        background-color: gray;
+        color: white;
+        font-size: 16px;
+        border: none;
+        padding: 4px 16px;
+    }
+    .next-phase, #main-form [type="submit"] {
+        margin-top: 16px;
+        background-color: blue;
+        color: white;
+        font-size: 16px;
+        border: none;
+        padding: 4px 16px;
+    }
+    .how-to-mask-grid {
+        display: grid;
+        grid-template-rows: auto auto;
+        grid-template-columns: 1fr 1fr;
+        grid-auto-flow: column;
+    }
+    .how-to-mask-grid > div {
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>회원가입</h1>
+<form id="main-form" method="post">
+    <div data-phase="1">
+        <h2>① 이용약관, 개인정보처리방침, 개인정보 수집 및 이용, 제3자 제공 동의</h2>
+        <h3>이용약관 동의 [필수]</h3>
+        <a href="#" class="use-link-style">여기에서 이용약관을 확인하세요.</a><br>
+        <input type="checkbox" id="agree_policy" name="agree_policy" data-agree-name="이용 약관">
+        <label for="agree_policy">동의합니다.</label>
+        <h3>개인정보 수집 및 이용 동의 [필수]</h3>
+        <p>수집하는 개인정보: 이름, 현재 학번(재학생)/졸업 연도(졸업생)/입학 연도(전출생)</p>
+        <p>수집 목적: 회원 관리, 제3자 제공 (재학생에게 제공 필수, 졸업전출생과 외부인에게 제공 선택)</p>
+        <p>보유기간: 회원 탈퇴시까지</p>
+        동의를 거부할 권리가 있으며, 거부 시 회원가입이 불가능합니다.<br>
+        <input type="checkbox" id="agree_collect_privacy_common" name="agree_collect_privacy_common" data-agree-name="개인정보 수집 및 이용">
+        <label for="agree_collect_privacy_common">동의합니다.</label>
+        <h3>개인정보 수집 및 이용 동의 [선택]</h3>
+        <p>수집하는 개인정보: 과거 학번, 성별, 생년월일</p>
+        <p>수집 목적: 회원 관리, 제3자 제공 (수집과 별개로 선택 가능)</p>
+        <p>보유기간: 회원 탈퇴 또는 마이페이지에서 직접 삭제 시까지</p>
+        동의를 거부할 권리가 있으며, 거부 시에도 서비스 이용이 가능합니다.<br>
+        <input type="checkbox" id="agree_collect_privacy_option" name="agree_collect_privacy_option">
+        <label for="agree_collect_privacy_option">동의합니다.</label>
+        <h3>개인정보 제3자 제공 동의 [필수]</h3>
+        <p>제공하는 개인정보: 이름, 학번(학년, 반, 번호)</p>
+        <p>
+            제공받는 자: 아래 3개 중 선택 <strong>("비공개" 선택 불가)</strong>
+            <ol>
+                <li>교내공개(재학생만): 구례고등학교 재학생 (기본값)</li>
+                <li>교내공개(졸업, 전출생포함): 구례고등학교 재학생, 졸업생, 전출생</li>
+                <li>교외공개: 외부인을 포함한 전원</li>
+            </ol>
+            기본적으로 "교내공개(재학생만)"이 설정되며, 가입 후 마이 페이지에서 변경이 가능합니다.
+        </p>
+        <p>제공받는 자의 이용 목적: 서비스 내 회원 식별 및 소통, 작성자 확인</p>
+        <p>제공 기간: 회원 탈퇴시까지</p>
+        동의를 거부할 권리가 있으며, 거부 시 회원가입이 불가능합니다.<br>
+        <input type="checkbox" id="agree_give_privacy_common" name="agree_give_privacy_common" data-agree-name="개인정보 제3자 제공">
+        <label for="agree_give_privacy_common">동의합니다.</label>
+        <p>
+            ※ 제3자 제공 선택 항목의 제3자 제공 동의는 가입 창이 아닌 마이 페이지에서 별도 공개 설정 시 진행합니다.
+        </p>
+        <input type="button" class="next-phase" data-required-agree="agree_policy agree_collect_privacy_common agree_give_privacy_common" value="다음">
+    </div>
+    <div data-phase="2" hidden>
+        <h2>② 회원정보 작성</h2>
+        <table class="phase2-table">
+            <colgroup>
+                <col style="width: 150px;">
+                <col>
+            </colgroup>
+            <tbody>
+                <tr>
+                    <th>회원 구분 <span class="required-symbol">*</span></th>
+                    <td>
+                        <input type="radio" id="user-type-1" name="user_type" value="1" data-required="회원 구분">
+                        <label for="user-type-1">재학생</label>
+                        <input type="radio" id="user-type-2" name="user_type" value="2">
+                        <label for="user-type-2">졸업생</label>
+                        <input type="radio" id="user-type-3" name="user_type" value="3">
+                        <label for="user-type-3">전출생</label>
+                        <ol>
+                            <li>재학생: 현재 구례고등학교에 <u>다니고 있는</u> 학생</li>
+                            <li>졸업생: 구례고등학교에 다녔다가, 구례고등학교에서 <u>졸업한</u> 학생</li>
+                            <li>전출생: 구례고등학교에 다녔다가, <u>전학, 자퇴 등 졸업 외 사유로 구례고 학생이 아니게 된 학생</u></li>
+                        </ol>
+                    </td>
+                </tr>
+                <tr>
+                    <th>아이디 <span class="required-symbol">*</span></th>
+                    <td>
+                        <input type="text" name="id" data-required="아이디">
+                        <input type="button" class="duplicate-id-check" name="duplicate_id_check" value="중복확인">
+                        <div id="id-result" hidden></div>
+                        <div>
+                            아이디는 16자 이하의 한글, 영문, 숫자, 언더바(_)로 구성될 수 있으며, 중복될 수 없습니다.
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>비밀번호 <span class="required-symbol">*</span></th>
+                    <td>
+                        <input type="password" name="password" data-required="비밀번호">
+                        <div>
+                            비밀번호는 8자 이상을 권장합니다. (강제 아님)
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>비밀번호 확인 <span class="required-symbol">*</span></th>
+                    <td>
+                        <input type="password" name="password_check" data-required="비밀번호 확인">
+                        <div>
+                            비밀번호와 동일하게 입력하세요.
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>성명 <span class="required-symbol">*</span></th>
+                    <td>
+                        <input type="text" name="real_name" data-required="성명">
+                        <div>
+                            본인의 <u>실명</u>을 입력하세요. (닉네임 X)
+                        </div>
+                    </td>
+                </tr>
+                <tr class="only-type-1" hidden>
+                    <th>현재 학번 <span class="required-symbol">*</span></th>
+                    <td>
+                        <select name="grade" data-required="학년" data-required-only-type="1">
+                            <option value="1">1학년</option>
+                            <option value="2">2학년</option>
+                            <option value="3">3학년</option>
+                        </select>
+                        <input type="number" name="class" min="1" max="4" data-required="반" data-required-only-type="1">반
+                        <input type="number" name="no" min="1" max="20" data-required="번호" data-required-only-type="1">번
+                    </td>
+                </tr>
+                <tr class="only-type-2" hidden>
+                    <th>졸업 연도 <span class="required-symbol">*</span></th>
+                    <td>
+                        <input type="number" name="graduate_year" min="1900" max="2099" data-required="졸업 연도" data-required-only-type="2">년
+                    </td>
+                </tr>
+                <tr class="only-type-3" hidden>
+                    <th>입학 연도 <span class="required-symbol">*</span></th>
+                    <td>
+                        <input type="number" name="entrance_year" min="1900" max="2099" data-required="입학 연도" data-required-only-type="3">년
+                        <div>
+                            고등학교 1학년일 때의 연도를 입력하세요.
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody id="privacy_option" hidden>
+                <tr>
+                    <th>과거 학번</th>
+                    <td>
+                        <div>
+                            1학년
+                            <input type="number" name="old_class_1" min="1" max="4" disabled>반
+                            <input type="number" name="old_no_1" min="1" max="20" disabled>번
+                        </div>
+                        <div>
+                            2학년
+                            <input type="number" name="old_class_2" min="1" max="4" disabled>반
+                            <input type="number" name="old_no_2" min="1" max="20" disabled>번
+                        </div>
+                        <div>
+                            3학년
+                            <input type="number" name="old_class_3" min="1" max="4" disabled>반
+                            <input type="number" name="old_no_3" min="1" max="20" disabled>번
+                        </div>
+                        <div>
+                            각 학년별로 입력할 수 있으며, 한 학년에 대해 반과 번호 모두 입력하거나 입력하지 않아야 합니다.
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>성별</th>
+                    <td>
+                        <input type="radio" id="gender-0" name="gender" value="0" checked>
+                        <label for="gender-0">선택 안함</label>
+                        <input type="radio" id="gender-1" name="gender" value="1">
+                        <label for="gender-1">남</label>
+                        <input type="radio" id="gender-2" name="gender" value="2">
+                        <label for="gender-2">여</label>
+                    </td>
+                </tr>
+                <tr>
+                    <th>생년월일</th>
+                    <td>
+                        <input type="number" name="birth_year" min="1900" max="2026">년
+                        <input type="number" name="birth_month" min="1" max="12">월
+                        <input type="number" name="birth_day" min="1" max="31">일
+                        <div>
+                            월과 일은 모두 입력하거나 입력하지 않아야 합니다.<br>
+                            예: 아무것도 입력 안 함 (O), 연만 입력 (O), 월과 일만 입력 (O), 연월일 모두 입력 (O), <u>연과 월만 입력 (X)</u>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <input type="button" class="previous-phase"  value="이전">
+        <input type="button" class="next-phase" value="다음">
+    </div>
+    <div data-phase="3" hidden>
+        <h2>③ 인증 방식 선택</h2>
+        <h3>인증 방식</h3>
+        <input type="radio" id="verify-1" name="verify_type" value="1">
+        <label for="verify-1">대면 인증</label>
+        <input type="radio" id="verify-2" name="verify_type" value="2">
+        <label for="verify-2">비대면 인증</label>
+        <div>
+            <ol>
+                <li>대면 인증: 학교에서 운영자(조운혁)에게 직접 방문하여 인증을 받는 방식 (재학생만 가능)</li>
+                <li>비대면 인증: 직접 방문 없이 제출한 학생증이나 생기부 1페이지를 이용하여 인증을 받는 방식 (재학생, 졸업생, 전출생 가능)</li>
+            </ol>
+        </div>
+        <div id="how-to-verify-1" hidden>
+            <h3>대면 인증 절차</h3>
+            가입 신청 후 <strong>3일(72시간) 이내에</strong> 운영자(조운혁)에게 직접 방문하여 이름과 회원 ID를 알려주면 해당일의 오후 7시 이내에 인증이 처리됩니다.<br>
+            별도 서류 제출은 불필요합니다.
+        </div>
+        <div id="how-to-verify-2" hidden>
+            <h3>비대면 인증 서류 제출</h3>
+            구례고등학교 학생증이나 학교생활기록부의 1페이지 중 <u>하나</u>를 제출해야 합니다. (둘 다 제출할 필요 X)<br>
+            학생증을 제출할 때는 성명, 생년월일, 학번 등이 적힌 뒷면을 촬영한 후 아래 항목을 마스킹 처리해 주세요.
+            <ol>
+                <li>생년월일</li>
+                <li>현재 학번이 아닌 학번</li>
+                <li>바코드와 밑에 적힌 5자리 숫자</li>
+            </ol>
+            생활기록부 1페이지를 제출할 때는 아래 항목을 마스킹 처리해 주세요.
+            <ol>
+                <li>문서확인번호</li>
+                <li>졸업대장번호</li>
+                <li>현재 학번이 아닌 학번</li>
+                <li>담임성명(현재 여부 무관)</li>
+                <li>성별, 주민번호 전체, 거주 주소</li>
+                <li>학적 사항 중 <u>구례고등학교와 무관한 부분</u></li>
+                <li>인적, 학적 사항 이외의 부분(출결 사항, 수상 경력 등)</li>
+            </ol>
+            이외 서류(주민등록증 등)를 제출할 경우 <strong>가입 반려 처리됩니다.</strong><br>
+            인증 서류는 1MB 이하의 이미지 파일(PNG, GIF, BMP, JPG, WEBP)로 업로드해 주세요.<br>
+            PDF, HWP 등 문서 파일은 업로드가 불가하며, PDF 형태의 학교생활기록부는 캡처하여 이미지 파일로 만든 뒤 마스킹 처리해 주세요.
+            <div class="how-to-mask-grid">
+                <img src="{{ url_for('static', filename='masking_example_1.png')}}">
+                <div>
+                    마스킹 전 원본 예시
+                </div>
+                <img src="{{ url_for('static', filename='masking_example_2.png')}}">
+                <div>
+                    올바른 마스킹 예시
+                </div>
+            </div>
+            <label for="verify-file">인증 서류:</label>
+            <input type="file" id="verify-file" name="verify_file" accept="image/*">
+        <h3>비대면 인증 서류 수집 및 이용 동의 [필수]</h3>
+        <p>수집하는 개인정보: 구례고등학교 학생증 또는 학교생활기록부 1페이지의 일부</p>
+        <p>수집 목적: 구례고등학교 재학 여부 및 학번, 이름의 진위 확인</p>
+        <p>보유기간: 가입 승인 대기 동안, 늦어도 3일 이내</p>
+        동의를 거부할 권리가 있으며, 거부 시 비대면 인증이 불가능하고 대면 인증만 가능합니다. (재학생) / 회원가입이 불가능합니다. (졸업, 전출생)<br>
+        <input type="checkbox" id="agree_give_privacy_verify" name="agree_give_privacy_verify">
+        <label for="agree_give_privacy_verify">동의합니다.</label>
+        </div>
+        <input type="button" class="previous-phase"  value="이전">
+        <input type="submit" value="회원 가입">
+    </div>
+</form>
+{% endblock %}
+
+{% block js %}
+<script>
+    window.URLS = {
+        check_duplicate_id: "{{ url_for('check_duplicate_id' )}}"
+    }
+</script>
+<script src="{{ url_for('static', filename='signup.js' )}}"></script>
+{% endblock %}

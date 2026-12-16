@@ -4,15 +4,12 @@
 */
 
 html, body, div, span, applet, object, iframe,
-h1, h2, h3, h4, h5, h6, blockquote, pre,
+blockquote, pre,
 a, abbr, acronym, address, big, cite, code,
 del, dfn, em, img, ins, kbd, q, s, samp,
-small, strike, strong, sub, sup, tt, var,
-b, u, i, center,
-dl, dt, dd, ol, ul, li,
+tt, var, center, dl, dt, dd,
 fieldset, form, label, legend,
-table, caption, tbody, tfoot, thead, tr, td,
-article, aside, canvas, details, embed, 
+caption, article, aside, canvas, details, embed, 
 figure, figcaption, footer, header, hgroup, 
 menu, nav, output, ruby, section, summary,
 time, mark, audio, video {
@@ -28,9 +25,6 @@ article, aside, details, figcaption, figure,
 footer, header, hgroup, menu, nav, section {
 	display: block;
 }
-ol, ul {
-	list-style: none;
-}
 blockquote, q {
 	quotes: none;
 }
@@ -39,10 +33,13 @@ q:before, q:after {
 	content: '';
 	content: none;
 }
+ol, ul {
+	padding-left: 30px;
+}
 table {
 	border-collapse: collapse;
 	border-spacing: 0;
 }
-table:not(.no-border), table:not(.no-border) th, table:not(.no-border) td {
+table:where(:not(.no-border)), table:where(:not(.no-border)) th, table:where(:not(.no-border)) td {
 	border: 1px solid black;
 }
