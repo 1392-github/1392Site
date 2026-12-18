@@ -1,9 +1,16 @@
 import calendar
 import os
+import sqlite3
 from datetime import date, datetime, timedelta
+import time
+from typing import cast
+from collections.abc import Sequence
 
-from flask import *
+from flask import request, current_app, render_template
+from flask import g as _g
+from flask.ctx import _AppCtxGlobals
 import requests
+import argon2
 
 neis_day = date.min
 meal = [(None, "(없음)"), (None, "(없음)"), (None, "(없음)")]
@@ -25,7 +32,12 @@ timetables_index = {
 timetables_start = [0, -1, -2, -3, -4, 2, 1]
 timetables_end = [4, 3, 2, 1, 0, 6, 5]
 schedules = ""
+hasher = argon2.PasswordHasher(memory_cost=19456)
 
+class MyGlobals(_AppCtxGlobals):
+    db: sqlite3.Connection
+    user: int
+g = cast(MyGlobals, _g)
 def update_neis_api(ignore_cache=False):
     global neis_day, meal, timetables, schedules
     today = date.today()
@@ -121,3 +133,40 @@ def update_neis_api(ignore_cache=False):
             print("학사일정 가져오기 오류:", e)
             schs[0][2] = "내부 오류가 발생했습니다. 관리자에게 문의해주세요."
         schedules = render_template("schedules.html", month = f"{year}년 {month}월", schedules = schs)
+def error(message, code = 400, title = "오류"):
+    return render_template("error.html", title = title, message = message), code
+def is_null_or_whitespace(text):
+    return text is None or text == "" or text.isspace()
+def check_form_empty(key, whitespace=True):
+    value = request.form.get(key)
+    if whitespace:
+        return is_null_or_whitespace(value)
+    else:
+        return value is None or value == ""
+def connect():
+    conn = sqlite3.connect(os.path.join(current_app.root_path, "data.db"))
+    conn.execute("PRAGMA foreign_keys = ON;")
+    return conn
+def get_user_extra(user: int, key: str):
+    c = g.db.cursor()
+    r = c.execute("SELECT value FROM user_extras WHERE user_id = ? AND key = ?", (user, key)).fetchone()
+    if r is None:
+        return None
+    else:
+        return r[0]
+def get_user_extras(user: int, keys: list[str]):
+    if not keys: return {}
+    c = g.db.cursor()
+    return dict(c.execute(f"SELECT key, value FROM user_extras WHERE user_id = ? AND key IN ({','.join('?' * len(keys))})", (user,) + tuple(keys)).fetchall())
+def set_user_extra(user: int, key: str, value: str):
+    c = g.db.cursor()
+    c.execute("INSERT INTO user_extras (user_id, key, value) VALUES(?,?,?) ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value", (user, key, value))
+def set_user_extras(user: int, items: list[tuple[str, str]] | dict[str, str]):
+    if not items: return
+    if isinstance(items, dict):
+        items = items.items()
+    c = g.db.cursor()
+    c.executemany("INSERT INTO user_extras (user_id, key, value) VALUES(?,?,?) ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value",
+              ((user, x[0], x[1]) for x in items))
+def get_utime():
+    return int(time.time())

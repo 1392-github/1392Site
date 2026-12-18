@@ -15,22 +15,6 @@
         background-color: gray;
         color: white;
     }
-    .previous-phase {
-        margin-top: 16px;
-        background-color: gray;
-        color: white;
-        font-size: 16px;
-        border: none;
-        padding: 4px 16px;
-    }
-    .next-phase, #main-form [type="submit"] {
-        margin-top: 16px;
-        background-color: blue;
-        color: white;
-        font-size: 16px;
-        border: none;
-        padding: 4px 16px;
-    }
     .how-to-mask-grid {
         display: grid;
         grid-template-rows: auto auto;
@@ -45,7 +29,7 @@
 
 {% block content %}
 <h1>회원가입</h1>
-<form id="main-form" method="post">
+<form id="main-form" method="post" enctype="multipart/form-data">
     <div data-phase="1">
         <h2>① 이용약관, 개인정보처리방침, 개인정보 수집 및 이용, 제3자 제공 동의</h2>
         <h3>이용약관 동의 [필수]</h3>
@@ -85,7 +69,7 @@
         <p>
             ※ 제3자 제공 선택 항목의 제3자 제공 동의는 가입 창이 아닌 마이 페이지에서 별도 공개 설정 시 진행합니다.
         </p>
-        <input type="button" class="next-phase" data-required-agree="agree_policy agree_collect_privacy_common agree_give_privacy_common" value="다음">
+        <input type="button" class="primary-button next-phase" data-required-agree="agree_policy agree_collect_privacy_common agree_give_privacy_common" value="다음">
     </div>
     <div data-phase="2" hidden>
         <h2>② 회원정보 작성</h2>
@@ -226,8 +210,8 @@
                 </tr>
             </tbody>
         </table>
-        <input type="button" class="previous-phase"  value="이전">
-        <input type="button" class="next-phase" value="다음">
+        <input type="button" class="secondary-button previous-phase"  value="이전">
+        <input type="button" class="primary-button next-phase" value="다음">
     </div>
     <div data-phase="3" hidden>
         <h2>③ 인증 방식 선택</h2>
@@ -289,8 +273,8 @@
         <input type="checkbox" id="agree_give_privacy_verify" name="agree_give_privacy_verify">
         <label for="agree_give_privacy_verify">동의합니다.</label>
         </div>
-        <input type="button" class="previous-phase"  value="이전">
-        <input type="submit" value="회원 가입">
+        <input type="button" class="secondary-button previous-phase"  value="이전">
+        <input type="submit" class="primary-button" value="회원 가입">
     </div>
 </form>
 {% endblock %}

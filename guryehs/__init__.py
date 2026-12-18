@@ -1,16 +1,123 @@
-from flask import *
+import os
+import sqlite3
+import re
+from typing import cast
+
+from flask import Flask, request, abort, render_template, redirect, url_for
+from flask import g as _g
 
 from . import tool
 
 app = Flask(__name__)
+conn = sqlite3.connect(os.path.join(app.root_path, "data.db"))
+c = conn.cursor()
+with open(os.path.join(app.root_path, "database_structure.sql")) as f:
+    c.executescript(f.read())
+c.close()
+conn.close()
+g = cast(tool.MyGlobals, _g)
+id_rule = re.compile(r"[A-Za-z0-9가-힣_]{1,16}")
 
+@app.before_request
+def before_request():
+    if request.endpoint == "static": return
+    g.db = tool.connect()
+    g.user = None
+@app.teardown_request
+def teardown_request(e):
+    if hasattr(g, "db"):
+        if e is None:
+            g.db.commit()
+        else:
+            g.db.rollback()
+        g.db.close()
 @app.route("/")
 def root():
     tool.update_neis_api()
     return render_template("main.html", meal = tool.meal, timetables = tool.timetables, schedules = tool.schedules)
-@app.route("/signup")
+@app.route("/signup", methods = ["GET", "POST"])
 def signup():
+    if request.method == "POST":
+        for i in ["agree_policy", "agree_collect_privacy_common", "agree_give_privacy_common",
+                  "id", "password", "real_name", "verify_type"]:
+            if tool.check_form_empty(i):
+                abort(400)
+        user_type = request.form.get("user_type", 0, type=int)
+        if user_type < 1 or user_type > 3:
+            abort(400)
+        match user_type:
+            case 1:
+                grade = request.form.get("grade", 0, type=int)
+                if grade < 1 or grade > 3:
+                    abort(400)
+                clas = request.form.get("class", 0, type=int)
+                if clas < 1 or clas > 4:
+                    abort(400)
+                no = request.form.get("no", 0, type=int)
+                if no < 1 or no > 20:
+                    abort(400)
+                if g.db.execute("SELECT EXISTS (SELECT 1 FROM users WHERE grade = ? AND class_no = ? AND student_no = ?)",
+                                (grade, clas, no)).fetchone()[0]:
+                    return tool.error("이미 가입한 학생입니다.")
+                graduate_enterance_year = None
+            case 2:
+                graduate_enterance_year = request.form.get("graduate_year", 0, type=int)
+                if graduate_enterance_year < 1900 or graduate_enterance_year > 2099:
+                    abort(400)
+                grade = None
+                clas = None
+                no = None
+            case 3:
+                graduate_enterance_year = request.form.get("entrance_year", 0, type=int)
+                if graduate_enterance_year < 1900 or graduate_enterance_year > 2099:
+                    abort(400)
+                grade = None
+                clas = None
+                no = None
+        if id_rule.fullmatch(request.form["id"]) is None: abort(400)
+        if g.db.execute("SELECT EXISTS (SELECT 1 FROM users WHERE login_id = ?)", (request.form["id"],)).fetchone()[0]: abort(400)
+        if tool.check_form_empty("old_class_1") != tool.check_form_empty("old_no_1"): abort(400)
+        if tool.check_form_empty("old_class_2") != tool.check_form_empty("old_no_2"): abort(400)
+        if tool.check_form_empty("old_class_3") != tool.check_form_empty("old_no_3"): abort(400)
+        gender = request.form.get("gender", 0, type=int)
+        if gender < 0 or gender > 2: abort(400)
+        if tool.check_form_empty("birth_month") != tool.check_form_empty("birth_day"): abort(400)
+        verify_type = request.form.get("verify_type", 0, type=int)
+        time = tool.get_utime()
+        user_extra = [
+            ("requested_time", str(time)),
+            ("verify_type", str(verify_type))
+        ]
+        agrees = ["policy_261218", "collect_privacy_common_261218", "give_privacy_common_261218"]
+        match verify_type:
+            case 1: 
+                if user_type != 1: abort(400)
+            case 2:
+                verify_file = request.files.get("verify_file")
+                if tool.check_form_empty("agree_give_privacy_verify"): abort(400)
+                if verify_file is None or verify_file.filename == "": abort(400)
+                if not verify_file.mimetype.startswith("image/"): abort(400)
+                user_extra.append(("verify_mimetype", verify_file.mimetype))
+                agrees.append("give_privacy_verify_261218")
+            case _:
+                abort(400)
+        if "agree_collect_privacy_option" in request.form:
+            pass # TODO: 개인정보 선택항목 저장
+        c = g.db.cursor()
+        c.execute("""INSERT INTO users (login_id, password, real_name, accepted, type, grade, class_no, student_no,
+                  graduate_enterance_year, admin) VALUES(?,?,?,0,?,?,?,?,?,0)""", (request.form["id"],
+                  tool.hasher.hash(request.form["password"]), request.form["real_name"], user_type, grade, clas, no, graduate_enterance_year))
+        id = c.lastrowid
+        tool.set_user_extras(id, user_extra)
+        c.executemany("INSERT INTO user_agree_logs (user_id, type, agree, time) VALUES(?,?,1,?)", ((id, x, time) for x in agrees))
+        if verify_type == 2:
+            verify_file.save(os.path.join(app.root_path, "verify_file", str(id)))
+        return redirect(url_for("root"))
     return render_template("signup.html")
 @app.route("/api/internal/check_duplicate_id")
 def check_duplicate_id():
-    return "0", 200, {"Content-Type": "text-plain"}
+    id = request.args.get("id", "")
+    if id_rule.fullmatch(id) is None: return "2", 200, {"Content-Type": "text/plain"}
+    if g.db.execute("SELECT EXISTS (SELECT 1 FROM users WHERE login_id = ?)", (id,)).fetchone()[0]:
+        return "1", 200, {"Content-Type": "text/plain"}
+    return "0", 200, {"Content-Type": "text/plain"}

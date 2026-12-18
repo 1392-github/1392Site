@@ -220,3 +220,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project custom
+guryehs/verify_file/*
+!guryehs/verify_file/.gitkeep
