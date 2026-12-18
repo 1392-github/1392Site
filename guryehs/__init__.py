@@ -3,7 +3,7 @@ import sqlite3
 import re
 from typing import cast
 
-from flask import Flask, request, abort, render_template, redirect, url_for
+from flask import Flask, request, abort, render_template, redirect, url_for, send_file
 from flask import g as _g
 
 from . import tool
@@ -121,3 +121,11 @@ def check_duplicate_id():
     if g.db.execute("SELECT EXISTS (SELECT 1 FROM users WHERE login_id = ?)", (id,)).fetchone()[0]:
         return "1", 200, {"Content-Type": "text/plain"}
     return "0", 200, {"Content-Type": "text/plain"}
+@app.route("/verify_file/<int:id>")
+@tool.login_required(allow_non_accepted=True)
+def verify_file(id):
+    if id != g.user and tool.get_admin() < 1:
+        abort(403)
+    if tool.get_user_extra(id, "verify_type", "1") == "1":
+        abort(404)
+    return send_file(os.path.join(app.root_path, "verify_file", str(id)), tool.get_user_extra(id, "verify_mimetype"))

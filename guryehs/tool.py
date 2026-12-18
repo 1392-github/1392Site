@@ -4,9 +4,9 @@ import sqlite3
 from datetime import date, datetime, timedelta
 import time
 from typing import cast
-from collections.abc import Sequence
+from functools import wraps
 
-from flask import request, current_app, render_template
+from flask import request, current_app, render_template, redirect, url_for
 from flask import g as _g
 from flask.ctx import _AppCtxGlobals
 import requests
@@ -147,11 +147,11 @@ def connect():
     conn = sqlite3.connect(os.path.join(current_app.root_path, "data.db"))
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
-def get_user_extra(user: int, key: str):
+def get_user_extra(user: int, key: str, default: str | None = None):
     c = g.db.cursor()
     r = c.execute("SELECT value FROM user_extras WHERE user_id = ? AND key = ?", (user, key)).fetchone()
     if r is None:
-        return None
+        return default
     else:
         return r[0]
 def get_user_extras(user: int, keys: list[str]):
@@ -170,3 +170,17 @@ def set_user_extras(user: int, items: list[tuple[str, str]] | dict[str, str]):
               ((user, x[0], x[1]) for x in items))
 def get_utime():
     return int(time.time())
+def get_admin():
+    return 1 # 임시
+    if g.user is None: return 0
+    return g.db.execute("SELECT admin FROM users WHERE id = ?", (g.user,)).fetchone()[0]
+def login_required(allow_non_accepted=False):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            # 임시로 주석 처리
+            #if g.user is None:
+            #    return redirect(url_for("login"))
+            return func(*args, **kwargs)
+        return wrapper
+    return decorator
