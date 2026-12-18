@@ -60,7 +60,6 @@
             margin: 16px auto;
         }
         .primary-button {
-            margin-top: 16px;
             background-color: #0275d8;
             color: white;
             font-size: 16px;
@@ -68,7 +67,6 @@
             padding: 4px 16px;
         }
         .secondary-button {
-            margin-top: 16px;
             background-color: gray;
             color: white;
             font-size: 16px;
@@ -87,16 +85,12 @@
             </div>
             <div class="header-right">
                 <div class="header-item" style="font-size: 15px">
-                    {% if login %}
                     {{ username }}
-                    {% else %}
-                    (비회원)
-                    {% endif %}
                 </div>
                 {% if login %}
-                <a href="#" class="header-item">로그아웃</a>
+                <a href="{{ url_for('logout') }}" class="header-item">로그아웃</a>
                 {% else %}
-                <a href="#" class="header-item">로그인</a>
+                <a href="{{ url_for('login') }}" class="header-item">로그인</a>
                 {% endif %}
                 <a href="{{ url_for('signup') }}" class="header-item">회원가입</a>
             </div>

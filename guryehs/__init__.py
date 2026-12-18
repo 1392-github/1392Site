@@ -3,8 +3,9 @@ import sqlite3
 import re
 from typing import cast
 
-from flask import Flask, request, abort, render_template, redirect, url_for, send_file
+from flask import Flask, request, abort, redirect, url_for, send_file, session
 from flask import g as _g
+import argon2
 
 from . import tool
 
@@ -17,12 +18,15 @@ c.close()
 conn.close()
 g = cast(tool.MyGlobals, _g)
 id_rule = re.compile(r"[A-Za-z0-9가-힣_]{1,16}")
+app.secret_key = os.getenv("GURYEHS_SECRET_KEY")
+app.config["SESSION_COOKIE_NAME"] = "guryehs_session"
+app.config["SESSION_COOKIE_PATH"] = "/guryehs"
 
 @app.before_request
 def before_request():
     if request.endpoint == "static": return
     g.db = tool.connect()
-    g.user = None
+    g.user = session["id"] if "id" in session else None
 @app.teardown_request
 def teardown_request(e):
     if hasattr(g, "db"):
@@ -34,7 +38,27 @@ def teardown_request(e):
 @app.route("/")
 def root():
     tool.update_neis_api()
-    return render_template("main.html", meal = tool.meal, timetables = tool.timetables, schedules = tool.schedules)
+    return tool.rt("main.html", meal = tool.meal, timetables = tool.timetables, schedules = tool.schedules)
+@app.route("/login", methods = ["GET", "POST"])
+def login():
+    if request.method == "POST":
+        fetch = g.db.execute("SELECT id, password FROM users WHERE login_id = ?", (request.form["id"],)).fetchone()
+        if fetch is None:
+            return tool.error("존재하지 않는 아이디입니다.")
+        id, password = fetch
+        try:
+            tool.hasher.verify(password, request.form["password"])
+        except argon2.exceptions.VerificationError:
+            return tool.error("비밀번호가 일치하지 않습니다.")
+        if "keep_login" in request.form:
+            session.permanent = True
+        session["id"] = id
+        return redirect(url_for("root"))
+    return tool.rt("login.html")
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("root"))
 @app.route("/signup", methods = ["GET", "POST"])
 def signup():
     if request.method == "POST":
@@ -113,7 +137,7 @@ def signup():
         if verify_type == 2:
             verify_file.save(os.path.join(app.root_path, "verify_file", str(id)))
         return redirect(url_for("root"))
-    return render_template("signup.html")
+    return tool.rt("signup.html")
 @app.route("/api/internal/check_duplicate_id")
 def check_duplicate_id():
     id = request.args.get("id", "")

@@ -171,16 +171,27 @@ def set_user_extras(user: int, items: list[tuple[str, str]] | dict[str, str]):
 def get_utime():
     return int(time.time())
 def get_admin():
-    return 1 # 임시
     if g.user is None: return 0
     return g.db.execute("SELECT admin FROM users WHERE id = ?", (g.user,)).fetchone()[0]
 def login_required(allow_non_accepted=False):
     def decorator(func):
         @wraps(func)
         def wrapper(*args, **kwargs):
-            # 임시로 주석 처리
-            #if g.user is None:
-            #    return redirect(url_for("login"))
+            if g.user is None:
+                return redirect(url_for("login"))
             return func(*args, **kwargs)
         return wrapper
     return decorator
+def get_username(id = None):
+    if id == None:
+        id = g.user
+    return g.db.execute("SELECT login_id FROM users WHERE id = ?", (id,)).fetchone()[0]
+def rt(template, **kwargs):
+    if g.user is None:
+        kwargs["username"] = "(비회원)"
+        kwargs["login"] = False
+    else:
+        id, real_name = g.db.execute("SELECT login_id, real_name FROM users WHERE id = ?", (g.user,)).fetchone()
+        kwargs["username"] = f"{real_name}({id})"
+        kwargs["login"] = True
+    return render_template(template, **kwargs)

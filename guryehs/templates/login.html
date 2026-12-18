@@ -1,0 +1,29 @@
+{% extends "master.html" %}
+
+{% block css %}
+<style>
+    .login-input {
+        display: block;
+        margin-bottom: 10px;
+        width: 100%;
+        max-width: 400px;
+        height: 50px;
+        font-size: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>로그인</h1>
+<form method="post">
+    <input type="text" name="id" class="login-input" placeholder="아이디를 입력하세요.">
+    <input type="password" name="password" class="login-input" placeholder="비밀번호를 입력하세요.">
+    <input type="checkbox" id="keep-login" name="keep_login">
+    <label for="keep-login">로그인 상태 유지</label>
+    <input type="submit" class="login-input primary-button" value="로그인">
+</form>
+{% endblock %}
+
+{% block js %}
+
+{% endblock %}
