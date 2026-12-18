@@ -49,7 +49,17 @@ def context_processor():
 @app.route("/")
 def main():
     tool.update_neis_api()
-    return render_template("main.html", meal = tool.meal, timetables = tool.timetables, schedules = tool.schedules)
+    student_count = g.db.execute("SELECT COUNT(*) FROM users WHERE accepted = 1 AND type = 1").fetchone()[0]
+    total_count = g.db.execute("SELECT COUNT(*) FROM users WHERE accepted = 1").fetchone()[0]
+    grade_1_count = g.db.execute("SELECT COUNT(*) FROM users WHERE accepted = 1 AND grade = 1").fetchone()[0]
+    grade_2_count = g.db.execute("SELECT COUNT(*) FROM users WHERE accepted = 1 AND grade = 2").fetchone()[0]
+    grade_3_count = g.db.execute("SELECT COUNT(*) FROM users WHERE accepted = 1 AND grade = 3").fetchone()[0]
+    graduate_count = g.db.execute("SELECT COUNT(*) FROM users WHERE accepted = 1 AND type = 2").fetchone()[0]
+    exit_count = g.db.execute("SELECT COUNT(*) FROM users WHERE accepted = 1 AND type = 3").fetchone()[0]
+    return render_template("main.html", meal = tool.meal, timetables = tool.timetables, schedules = tool.schedules,
+                           student_count = student_count, total_count = total_count, grade_1_count = grade_1_count,
+                           grade_2_count = grade_2_count, grade_3_count = grade_3_count, graduate_count = graduate_count,
+                           exit_count = exit_count, total_student = 217)
 @app.route("/login", methods = ["GET", "POST"])
 def login():
     if request.method == "POST":

@@ -16,14 +16,15 @@
         재학생 회원 수/전교생 수
     </div>
     <div class="stat-users-in">
-        <span class="stat-number">1</span> / 217명 (0.46%)
+        <span class="stat-number">{{student_count}}</span> / {{total_student}}명 ({{ "%.2f"|format(student_count / total_student * 100) }}%)
     </div>
     <div class="menu-title stat-users-all-title">
         전체 회원 수(졸업생 포함)
     </div>
     <div class="stat-users-all">
-        <span class="stat-number">1</span><span style="font-size: 20px">명</span><br>
-        (1학년 1명, 2학년 0명, 3학년 0명, 졸업생 0명)
+        <span class="stat-number">{{total_count}}</span><span style="font-size: 20px">명</span><br>
+        1학년 {{grade_1_count}}명, 2학년 {{grade_2_count}}명, 3학년 {{grade_3_count}}명,<br>
+        졸업생 {{graduate_count}}명, 전출생 {{exit_count}}명
     </div>
     <div class="menu-title stat-visitors-title">
         오늘 방문 수
