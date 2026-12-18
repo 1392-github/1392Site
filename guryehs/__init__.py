@@ -3,7 +3,7 @@ import sqlite3
 import re
 from typing import cast
 
-from flask import Flask, request, abort, redirect, url_for, send_file, session
+from flask import Flask, request, abort, render_template, redirect, url_for, send_file, session
 from flask import g as _g
 import argon2
 
@@ -35,10 +35,21 @@ def teardown_request(e):
         else:
             g.db.rollback()
         g.db.close()
+@app.context_processor
+def context_processor():
+    args = {}
+    if g.user is None:
+        args["username"] = "(비회원)"
+        args["login"] = False
+    else:
+        id, real_name = g.db.execute("SELECT login_id, real_name FROM users WHERE id = ?", (g.user,)).fetchone()
+        args["username"] = f"{real_name}({id})"
+        args["login"] = True
+    return args
 @app.route("/")
 def root():
     tool.update_neis_api()
-    return tool.rt("main.html", meal = tool.meal, timetables = tool.timetables, schedules = tool.schedules)
+    return render_template("main.html", meal = tool.meal, timetables = tool.timetables, schedules = tool.schedules)
 @app.route("/login", methods = ["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -54,7 +65,7 @@ def login():
             session.permanent = True
         session["id"] = id
         return redirect(url_for("root"))
-    return tool.rt("login.html")
+    return render_template("login.html")
 @app.route("/logout")
 def logout():
     session.clear()
@@ -137,7 +148,7 @@ def signup():
         if verify_type == 2:
             verify_file.save(os.path.join(app.root_path, "verify_file", str(id)))
         return redirect(url_for("root"))
-    return tool.rt("signup.html")
+    return render_template("signup.html")
 @app.route("/api/internal/check_duplicate_id")
 def check_duplicate_id():
     id = request.args.get("id", "")

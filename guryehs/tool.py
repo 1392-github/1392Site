@@ -186,12 +186,3 @@ def get_username(id = None):
     if id == None:
         id = g.user
     return g.db.execute("SELECT login_id FROM users WHERE id = ?", (id,)).fetchone()[0]
-def rt(template, **kwargs):
-    if g.user is None:
-        kwargs["username"] = "(비회원)"
-        kwargs["login"] = False
-    else:
-        id, real_name = g.db.execute("SELECT login_id, real_name FROM users WHERE id = ?", (g.user,)).fetchone()
-        kwargs["username"] = f"{real_name}({id})"
-        kwargs["login"] = True
-    return render_template(template, **kwargs)
