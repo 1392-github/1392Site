@@ -47,7 +47,7 @@ def context_processor():
         args["login"] = True
     return args
 @app.route("/")
-def root():
+def main():
     tool.update_neis_api()
     return render_template("main.html", meal = tool.meal, timetables = tool.timetables, schedules = tool.schedules)
 @app.route("/login", methods = ["GET", "POST"])
@@ -64,12 +64,12 @@ def login():
         if "keep_login" in request.form:
             session.permanent = True
         session["id"] = id
-        return redirect(url_for("root"))
+        return redirect(url_for("main"))
     return render_template("login.html")
 @app.route("/logout")
 def logout():
     session.clear()
-    return redirect(url_for("root"))
+    return redirect(url_for("main"))
 @app.route("/signup", methods = ["GET", "POST"])
 def signup():
     if request.method == "POST":
@@ -147,7 +147,7 @@ def signup():
         c.executemany("INSERT INTO user_agree_logs (user_id, type, agree, time) VALUES(?,?,1,?)", ((id, x, time) for x in agrees))
         if verify_type == 2:
             verify_file.save(os.path.join(app.root_path, "verify_file", str(id)))
-        return redirect(url_for("root"))
+        return redirect(url_for("main"))
     return render_template("signup.html")
 @app.route("/api/internal/check_duplicate_id")
 def check_duplicate_id():
