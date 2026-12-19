@@ -5,6 +5,11 @@
 {% endblock %}
 
 {% block content %}
+{% if accepted == 0 %}
+<div class="alert">현재 가입신청 승인 대기 중이며, 회원 전용 기능은 대부분 이용이 불가능합니다. <a href="{{ url_for('accept_status') }}">자세한 내용 확인</a></div>
+{% elif accepted == 2 %}
+<div class="error">당신의 가입신청이 반려되었으며, 회원 전용 기능은 대부분 이용이 불가능합니다. <a href="{{ url_for('accept_status') }}">자세한 내용 확인</a></div>
+{% endif %}
 <div class="introduce"><span class="introduce-text">「구례고학생들」에 오신 것을 환영합니다!</span></div>
 「구례고학생들」은 조운혁이 제작한 구례고등학교 학생 커뮤니티로, 구례고등학교 공식 홈페이지가 아닙니다.<br>
 이 사이트는 아직 개발 중으로, 완성된 사이트가 아니며 일부 기능이 누락되었을 수 있습니다.

@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 import os
 import sqlite3
 import re
@@ -38,6 +39,7 @@ def teardown_request(e):
 @app.context_processor
 def context_processor():
     args = {}
+    args["user"] = g.user
     if g.user is None:
         args["username"] = "(비회원)"
         args["login"] = False
@@ -56,10 +58,11 @@ def main():
     grade_3_count = g.db.execute("SELECT COUNT(*) FROM users WHERE accepted = 1 AND grade = 3").fetchone()[0]
     graduate_count = g.db.execute("SELECT COUNT(*) FROM users WHERE accepted = 1 AND type = 2").fetchone()[0]
     exit_count = g.db.execute("SELECT COUNT(*) FROM users WHERE accepted = 1 AND type = 3").fetchone()[0]
+    accepted = 1 if g.user is None else g.db.execute("SELECT accepted FROM users WHERE id = ?", (g.user,)).fetchone()[0]
     return render_template("main.html", meal = tool.meal, timetables = tool.timetables, schedules = tool.schedules,
                            student_count = student_count, total_count = total_count, grade_1_count = grade_1_count,
                            grade_2_count = grade_2_count, grade_3_count = grade_3_count, graduate_count = graduate_count,
-                           exit_count = exit_count, total_student = 217)
+                           exit_count = exit_count, total_student = 217, accepted = accepted)
 @app.route("/login", methods = ["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -159,6 +162,23 @@ def signup():
             verify_file.save(os.path.join(app.root_path, "verify_file", str(id)))
         return redirect(url_for("main"))
     return render_template("signup.html")
+@app.route("/accept_status")
+@tool.login_required(allow_non_accepted=True)
+def accept_status():
+    accepted = g.db.execute("SELECT accepted FROM users WHERE id = ?", (g.user,)).fetchone()[0]
+    if accepted == 0:
+        # 승인 대기 중
+        info = tool.get_user_extras(g.user, ["requested_time", "verify_type"])
+        requested_time = datetime.fromtimestamp(int(info["requested_time"]))
+        verify_type = int(info["verify_type"])
+        return render_template("accept_status.html", accepted = 0, date = requested_time.strftime("%Y-%m-%d %H:%M:%S"),
+                               auto_deny_date = (requested_time + timedelta(3)).strftime("%Y-%m-%d %H:%M:%S"), verify_type = verify_type)
+    elif accepted == 1:
+        # 승인 완료
+        return render_template("accept_status.html", accepted = 1)
+    elif accepted == 2:
+        # 승인 반려
+        return render_template("accept_status.html", accepted = 2, why_denied = tool.get_user_extra(g.user, "why_denied"))
 @app.route("/api/internal/check_duplicate_id")
 def check_duplicate_id():
     id = request.args.get("id", "")

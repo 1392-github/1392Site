@@ -179,6 +179,8 @@ def login_required(allow_non_accepted=False):
         def wrapper(*args, **kwargs):
             if g.user is None:
                 return redirect(url_for("login"))
+            if not allow_non_accepted and g.db.execute("SELECT accepted FROM users WHERE id = ?", (g.user,)).fetchone()[0] != 1:
+                return redirect(url_for("accept_status"))
             return func(*args, **kwargs)
         return wrapper
     return decorator

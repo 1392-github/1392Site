@@ -9,10 +9,6 @@
         * {
             box-sizing: border-box;
         }
-        a:where(:not(.use-link-style)) {
-            all: unset;
-            cursor: pointer;
-        }
         header {
             background-color: #404040;
         }
@@ -32,11 +28,13 @@
         .header-item {
             color: white;
             font-size: 18px;
+            text-decoration: none;
         }
         .logo {
             color: white;
             font-size: 30px;
             padding: 0 10px;
+            text-decoration: none;
         }
         footer {
             background-color: #002060;
@@ -47,6 +45,10 @@
             margin: 0 auto;
             padding: 20px 0;
             color: white;
+        }
+        .footer-inner a {
+            color: unset;
+            text-decoration: none;
         }
         .privacy {
             font-weight: bold;
@@ -72,6 +74,24 @@
             font-size: 16px;
             border: none;
             padding: 4px 16px;
+        }
+        .alert, .error
+        {
+            width: 100%;
+            border-width: 1px;
+            border-radius: .25rem;
+            border-style: solid;
+            padding: 12px;
+        }
+        .alert
+        {
+            background-color: #aacdec;
+            border-color: #c9c9c9;
+        }
+        .error
+        {
+            background-color: #f2938c;
+            border-color: #d83933;
         }
     </style>
     {% block css %}{% endblock %}
