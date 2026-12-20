@@ -1,0 +1,41 @@
+{% extends "master.html" %}
+
+{% block css %}
+
+{% endblock %}
+
+{% block content %}
+<h1>가입신청 관리</h1>
+<ul>
+    <li>아이디: {{ login_id }}</li>
+    <li>이름: {{ name }}</li>
+    <li>회원 구분: {{ type }}</li>
+    {% if verify_type == "1" %}
+    <li>인증 방식: 대면 인증</li>
+    {% else %}
+    <li>인증 방식: 비대면 인증</li>
+    <li><a href="{{ url_for('verify_file', id = id) }}" target="_blank">인증 서류 보기</a></li>
+    {% endif %}
+</ul>
+<form method="post">
+    <fieldset>
+        <legend>가입신청 승인/반려</legend>
+        <div>
+            <label for="result">결과:</label>
+            <select id="result" name="result">
+                <option value="1">승인</option>
+                <option value="2">반려</option>
+            </select>
+        </div>
+        <div>
+            <label for="why-denied">반려 사유:</label>
+            <input type="text" id="why-denied" name="why_denied">
+        </div>
+        <input type="submit">
+    </fieldset>
+</form>
+{% endblock %}
+
+{% block js %}
+
+{% endblock %}

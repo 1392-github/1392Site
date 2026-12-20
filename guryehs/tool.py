@@ -6,7 +6,7 @@ import time
 from typing import cast
 from functools import wraps
 
-from flask import request, current_app, render_template, redirect, url_for
+from flask import request, current_app, render_template, redirect, url_for, abort
 from flask import g as _g
 from flask.ctx import _AppCtxGlobals
 import requests
@@ -33,6 +33,7 @@ timetables_start = [0, -1, -2, -3, -4, 2, 1]
 timetables_end = [4, 3, 2, 1, 0, 6, 5]
 schedules = ""
 hasher = argon2.PasswordHasher(memory_cost=19456)
+user_types = [None, "재학생", "졸업생", "전출생"]
 
 class MyGlobals(_AppCtxGlobals):
     db: sqlite3.Connection
@@ -168,11 +169,16 @@ def set_user_extras(user: int, items: list[tuple[str, str]] | dict[str, str]):
     c = g.db.cursor()
     c.executemany("INSERT INTO user_extras (user_id, key, value) VALUES(?,?,?) ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value",
               ((user, x[0], x[1]) for x in items))
+def delete_user_extra(user: int, key: str):
+    g.db.execute("DELETE FROM user_extras WHERE user_id = ? AND key = ?", (user, key))
+def delete_user_extras(user: int, keys: list[str]):
+    g.db.executemany("DELETE FROM user_extras WHERE user_id = ? AND key = ?", ((user, x) for x in keys))
 def get_utime():
     return int(time.time())
-def get_admin():
-    if g.user is None: return 0
-    return g.db.execute("SELECT admin FROM users WHERE id = ?", (g.user,)).fetchone()[0]
+def get_admin(user = None):
+    if user is None: user = g.user
+    if user is None: return 0
+    return g.db.execute("SELECT admin FROM users WHERE id = ?", (user,)).fetchone()[0]
 def login_required(allow_non_accepted=False):
     def decorator(func):
         @wraps(func)
@@ -181,6 +187,17 @@ def login_required(allow_non_accepted=False):
                 return redirect(url_for("login"))
             if not allow_non_accepted and g.db.execute("SELECT accepted FROM users WHERE id = ?", (g.user,)).fetchone()[0] != 1:
                 return redirect(url_for("accept_status"))
+            return func(*args, **kwargs)
+        return wrapper
+    return decorator
+def admin_required(level: int):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            if g.user is None:
+                return redirect(url_for("login"))
+            if get_admin() < level:
+                abort(403)
             return func(*args, **kwargs)
         return wrapper
     return decorator

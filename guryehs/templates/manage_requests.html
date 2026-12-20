@@ -1,0 +1,18 @@
+{% extends "master.html" %}
+
+{% block css %}
+
+{% endblock %}
+
+{% block content %}
+<h1>가입신청 관리</h1>
+<ul>
+    {% for i in requests %}
+    <li><a href="{{ url_for('manage_requests_1', id = i[0]) }}">{{i[1]}} ({{i[2]}}, {% if i[3] == 1 %}재학생 {{i[4]}}{{i[5]}}{{"%02d"|format(i[6])}}{% elif i[3] == 2 %}졸업생 {{i[7]}}년{% else %}전출성 {{i[7]}}년{% endif %})</a></li>
+    {% endfor %}
+</ul>
+{% endblock %}
+
+{% block js %}
+
+{% endblock %}

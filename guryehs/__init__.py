@@ -43,10 +43,12 @@ def context_processor():
     if g.user is None:
         args["username"] = "(비회원)"
         args["login"] = False
+        args["admin_level"] = 0
     else:
-        id, real_name = g.db.execute("SELECT login_id, real_name FROM users WHERE id = ?", (g.user,)).fetchone()
+        id, real_name, admin_level = g.db.execute("SELECT login_id, real_name, admin FROM users WHERE id = ?", (g.user,)).fetchone()
         args["username"] = f"{real_name}({id})"
         args["login"] = True
+        args["admin_level"] = admin_level
     return args
 @app.route("/")
 def main():
@@ -160,7 +162,8 @@ def signup():
         c.executemany("INSERT INTO user_agree_logs (user_id, type, agree, time) VALUES(?,?,1,?)", ((id, x, time) for x in agrees))
         if verify_type == 2:
             verify_file.save(os.path.join(app.root_path, "verify_file", str(id)))
-        return redirect(url_for("main"))
+        session["id"] = id
+        return redirect(url_for("accept_status"))
     return render_template("signup.html")
 @app.route("/accept_status")
 @tool.login_required(allow_non_accepted=True)
@@ -194,3 +197,38 @@ def verify_file(id):
     if tool.get_user_extra(id, "verify_type", "1") == "1":
         abort(404)
     return send_file(os.path.join(app.root_path, "verify_file", str(id)), tool.get_user_extra(id, "verify_mimetype"))
+@app.route("/admin")
+def admin_menu():
+    # 참고로, 여기 권한 체크 없는 이유는 어차피 메뉴밖에 없어서임
+    return render_template("admin_menu.html")
+@app.route("/admin/manage_requests")
+@tool.admin_required(1)
+def manage_requests():
+    return render_template("manage_requests.html", requests = g.db.execute("SELECT id, login_id, real_name, type, grade, class_no, student_no, graduate_entrance_year FROM users WHERE accepted = 0").fetchall())
+@app.route("/admin/manage_requests/<int:id>", methods = ["GET", "POST"])
+@tool.admin_required(1)
+def manage_requests_1(id):
+    if request.method == "POST":
+        if not g.db.execute("SELECT EXISTS (SELECT 1 FROM users WHERE id = ? AND accepted = 0)", (id,)).fetchone()[0]:
+            abort(400)
+        result = request.form.get("result", 0, type=int)
+        if result not in (1, 2):
+            abort(400)
+        if result == 1:
+            g.db.execute("UPDATE users SET accepted = 1 WHERE id = ?", (id,))
+            tool.set_user_extra(id, "signup_time", str(tool.get_utime()))
+        else:
+            g.db.execute("UPDATE users SET accepted = 2, real_name = '', type = 0, grade = NULL, class_no = NULL, student_no = NULL, graduate_entrance_year = NULL WHERE id = ?", (id,))
+            tool.set_user_extra(id, "why_denied", request.form["why_denied"])
+            tool.set_user_extra(id, "denied_time", str(tool.get_utime()))
+        tool.delete_user_extras(id, ["requested_time", "verify_type", "verify_mimetype"])
+        path = os.path.join(app.root_path, "verify_file", str(id))
+        if os.path.exists(path):
+            os.remove(path)
+        return redirect(url_for("manage_requests"))
+    fetch = g.db.execute("SELECT login_id, real_name, type FROM users WHERE id = ? AND accepted = 0", (id,)).fetchone()
+    if fetch is None:
+        abort(404)
+    login_id, name, type = fetch
+    type = tool.user_types[type]
+    return render_template("manage_requests_1.html", id = id, login_id = login_id, name = name, type = type, verify_type = tool.get_user_extra(id, "verify_type"))

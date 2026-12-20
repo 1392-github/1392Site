@@ -93,6 +93,9 @@
             background-color: #f2938c;
             border-color: #d83933;
         }
+        a:where(:not(:active)) {
+            color: #0000ee;
+        }
     </style>
     {% block css %}{% endblock %}
 </head>
@@ -101,7 +104,10 @@
         <div class="header-inner">
             <div class="header-left">
                 <a href="{{ url_for('main') }}" class="logo">구례고학생들</a>
-                <a href="" class="header-item">공지사항</a>
+                <a href="#" class="header-item">공지사항</a>
+                {% if admin_level >= 1 %}
+                <a href="{{ url_for('admin_menu') }}" class="header-item">관리 도구</a>
+                {% endif %}
             </div>
             <div class="header-right">
                 <div class="header-item" style="font-size: 15px">
@@ -111,8 +117,8 @@
                 <a href="{{ url_for('logout') }}" class="header-item">로그아웃</a>
                 {% else %}
                 <a href="{{ url_for('login') }}" class="header-item">로그인</a>
-                {% endif %}
                 <a href="{{ url_for('signup') }}" class="header-item">회원가입</a>
+                {% endif %}
             </div>
         </div>
     </header>
