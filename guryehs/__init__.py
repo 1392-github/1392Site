@@ -182,10 +182,10 @@ def accept_status():
 @app.route("/api/internal/check_duplicate_id")
 def check_duplicate_id():
     id = request.args.get("id", "")
-    if id_rule.fullmatch(id) is None: return "2", 200, {"Content-Type": "text/plain"}
+    if id_rule.fullmatch(id) is None: return "2", {"Content-Type": "text/plain"}
     if g.db.execute("SELECT EXISTS (SELECT 1 FROM users WHERE login_id = ?)", (id,)).fetchone()[0]:
-        return "1", 200, {"Content-Type": "text/plain"}
-    return "0", 200, {"Content-Type": "text/plain"}
+        return "1", {"Content-Type": "text/plain"}
+    return "0", {"Content-Type": "text/plain"}
 @app.route("/verify_file/<int:id>")
 @tool.login_required(allow_non_accepted=True)
 def verify_file(id):
