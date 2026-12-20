@@ -107,17 +107,17 @@ def signup():
                 if g.db.execute("SELECT EXISTS (SELECT 1 FROM users WHERE grade = ? AND class_no = ? AND student_no = ?)",
                                 (grade, clas, no)).fetchone()[0]:
                     return tool.error("이미 가입한 학생입니다.")
-                graduate_enterance_year = None
+                graduate_entrance_year = None
             case 2:
-                graduate_enterance_year = request.form.get("graduate_year", 0, type=int)
-                if graduate_enterance_year < 1900 or graduate_enterance_year > 2099:
+                graduate_entrance_year = request.form.get("graduate_year", 0, type=int)
+                if graduate_entrance_year < 1900 or graduate_entrance_year > 2099:
                     abort(400)
                 grade = None
                 clas = None
                 no = None
             case 3:
-                graduate_enterance_year = request.form.get("entrance_year", 0, type=int)
-                if graduate_enterance_year < 1900 or graduate_enterance_year > 2099:
+                graduate_entrance_year = request.form.get("entrance_year", 0, type=int)
+                if graduate_entrance_year < 1900 or graduate_entrance_year > 2099:
                     abort(400)
                 grade = None
                 clas = None
@@ -153,8 +153,8 @@ def signup():
             pass # TODO: 개인정보 선택항목 저장
         c = g.db.cursor()
         c.execute("""INSERT INTO users (login_id, password, real_name, accepted, type, grade, class_no, student_no,
-                  graduate_enterance_year, admin) VALUES(?,?,?,0,?,?,?,?,?,0)""", (request.form["id"],
-                  tool.hasher.hash(request.form["password"]), request.form["real_name"], user_type, grade, clas, no, graduate_enterance_year))
+                  graduate_entrance_year, admin) VALUES(?,?,?,0,?,?,?,?,?,0)""", (request.form["id"],
+                  tool.hasher.hash(request.form["password"]), request.form["real_name"], user_type, grade, clas, no, graduate_entrance_year))
         id = c.lastrowid
         tool.set_user_extras(id, user_extra)
         c.executemany("INSERT INTO user_agree_logs (user_id, type, agree, time) VALUES(?,?,1,?)", ((id, x, time) for x in agrees))

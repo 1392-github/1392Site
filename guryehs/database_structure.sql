@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS "users" (
 	"grade"	INTEGER,
 	"class_no"	INTEGER,
 	"student_no"	INTEGER,
-	"graduate_enterance_year"	INTEGER,
+	"graduate_entrance_year"	INTEGER,
 	"admin"	INTEGER NOT NULL,
 	PRIMARY KEY("id" AUTOINCREMENT)
 );
