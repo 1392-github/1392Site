@@ -232,3 +232,11 @@ def manage_requests_1(id):
     login_id, name, type = fetch
     type = tool.user_types[type]
     return render_template("manage_requests_1.html", id = id, login_id = login_id, name = name, type = type, verify_type = tool.get_user_extra(id, "verify_type"))
+@app.route("/policy")
+def policy():
+    # 임시 라우터, 추후 게시판으로 전환 예정
+    return render_template("policy.html")
+@app.route("/privacy")
+def privacy():
+    # 임시 라우터, 추후 게시판으로 전환 예정
+    return render_template("privacy.html")
