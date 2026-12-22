@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 import os
 import sqlite3
 import re
+import hashlib
 from typing import cast
 
 from flask import Flask, request, abort, render_template, redirect, url_for, send_file, session
@@ -260,3 +261,23 @@ def change_password():
         g.db.execute("UPDATE users SET password = ? WHERE id = ?", (tool.hasher.hash(request.form["new_password"]), g.user))
         return redirect(url_for("edit_user"))
     return render_template("change_password.html")
+@app.route("/member/edit_user/withdraw", methods = ["GET", "POST"])
+@tool.login_required(allow_non_accepted=True, allow_denied=True)
+def withdraw():
+    # TODO: 게시판 기능 구현 시 no_cooltime 조건에 "아무 활동이 없을 것" 추가
+    no_cooltime = bool(g.db.execute("SELECT accepted != 1 OR (SELECT ?2 - CAST(value AS INTEGER) < 604800 FROM user_extras WHERE user_id = ?1 AND key = 'signup_time') FROM users WHERE id = ?1", (g.user, tool.get_utime())).fetchone()[0])
+    if request.method == "POST":
+        password = g.db.execute("SELECT password FROM users WHERE id = ?", (g.user,)).fetchone()[0]
+        try:
+            tool.hasher.verify(password, request.form["password"])
+        except argon2.exceptions.VerificationError:
+            return tool.error("비밀번호가 일치하지 않습니다.")
+        if not no_cooltime:
+            g.db.execute("INSERT INTO withdraw_resignup_block (user, expired) VALUES(?,?)", (
+                hashlib.sha256(g.db.execute("SELECT type||real_name||CASE type WHEN 1 THEN grade||class_no||printf('%02d', student_no) ELSE graduate_entrance_year END FROM users WHERE id = ?", (g.user,)).fetchone()[0].encode("utf-8")).hexdigest(),
+                tool.get_utime() + 2592000
+            ))
+        g.db.execute("DELETE FROM users WHERE id = ?", (g.user,))
+        session.clear()
+        return redirect(url_for("main"))
+    return render_template("withdraw.html", no_cooltime = no_cooltime)

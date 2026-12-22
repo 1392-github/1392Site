@@ -17,7 +17,7 @@
 
 {% block content %}
 <h1>회원정보 수정</h1>
-<a href="{{ url_for('change_password') }}">(비밀번호 변경)</a> <a href="#">(회원 탈퇴)</a>
+<a href="{{ url_for('change_password') }}">(비밀번호 변경)</a> <a href="{{ url_for('withdraw') }}">(회원 탈퇴)</a>
 <table class="edit-table">
     <colgroup>
         <col style="width: 150px;">

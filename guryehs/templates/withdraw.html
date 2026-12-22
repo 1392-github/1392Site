@@ -14,12 +14,12 @@
 {% if no_cooltime %}
 현재 당신의 계정은 탈퇴할 경우 재가입 시간 제한이 적용되지 않습니다.
 {% else %}
-현재 탈퇴 시 30일간 동일인이 재가입이 불가하며, 이를 위하여 탈퇴한 사용자의 이름과 현재 학번(재학생)/졸업 연도(졸업생)/입학 연도(전출생)을 30일간 일방향 암호화하여 저장합니다.
+현재 탈퇴 시 30일간 동일인이 재가입이 불가하며, 이를 위하여 탈퇴한 사용자의 이름과 회원 구분, 현재 학번(재학생)/졸업 연도(졸업생)/입학 연도(전출생)을 30일간 일방향 암호화하여 저장합니다.
 {% endif %}
 <form method="post">
-    비밀번호를 입력해 주세요.
-    <input type="password" name="password">
-    <input type="submit" class="danger-button" value="탈퇴">
+    <div>비밀번호를 입력해 주세요.</div>
+    <div style="margin-bottom: 16px;"><input type="password" name="password"></div>
+    <div><input type="submit" class="danger-button" value="탈퇴"></div>
 </form>
 {% endblock %}
 

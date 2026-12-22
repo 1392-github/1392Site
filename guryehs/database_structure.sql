@@ -26,3 +26,7 @@ CREATE TABLE IF NOT EXISTS "user_agree_logs" (
 	"time"	INTEGER NOT NULL,
 	FOREIGN KEY("user_id") REFERENCES "users"("id") ON DELETE CASCADE
 );
+CREATE TABLE IF NOT EXISTS "withdraw_resignup_block" (
+	"user"	TEXT NOT NULL,
+	"expired"	INTEGER NOT NULL
+);
