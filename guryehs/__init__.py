@@ -166,7 +166,7 @@ def signup():
         return redirect(url_for("accept_status"))
     return render_template("signup.html")
 @app.route("/accept_status")
-@tool.login_required(allow_non_accepted=True)
+@tool.login_required(allow_non_accepted=True, allow_denied=True)
 def accept_status():
     accepted = g.db.execute("SELECT accepted FROM users WHERE id = ?", (g.user,)).fetchone()[0]
     if accepted == 0:
@@ -240,3 +240,23 @@ def policy():
 def privacy():
     # 임시 라우터, 추후 게시판으로 전환 예정
     return render_template("privacy.html")
+@app.route("/member/edit_user")
+@tool.login_required(allow_non_accepted=True)
+def edit_user():
+    login_id, real_name, type, grade, clas, no, graduate_entrance_year = g.db.execute("SELECT login_id, real_name, type, grade, class_no, student_no, graduate_entrance_year FROM users WHERE id = ?", (g.user,)).fetchone()
+    return render_template("edit_user.html", login_id=login_id, real_name=real_name, grade=grade, type=type,
+                           type_str=tool.user_types[type], clas=clas, no=no, graduate_entrance_year=graduate_entrance_year)
+@app.route("/member/edit_user/change_password", methods = ["GET", "POST"])
+@tool.login_required(allow_non_accepted=True)
+def change_password():
+    if request.method == "POST":
+        if tool.check_form_empty("new_password"):
+            abort(400)
+        password = g.db.execute("SELECT password FROM users WHERE id = ?", (g.user,)).fetchone()[0]
+        try:
+            tool.hasher.verify(password, request.form["current_password"])
+        except argon2.exceptions.VerificationError:
+            return tool.error("비밀번호가 일치하지 않습니다.")
+        g.db.execute("UPDATE users SET password = ? WHERE id = ?", (tool.hasher.hash(request.form["new_password"]), g.user))
+        return redirect(url_for("edit_user"))
+    return render_template("change_password.html")

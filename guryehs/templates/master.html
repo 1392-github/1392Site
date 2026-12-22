@@ -110,12 +110,11 @@
                 {% endif %}
             </div>
             <div class="header-right">
-                <div class="header-item" style="font-size: 15px">
-                    {{ username }}
-                </div>
                 {% if login %}
+                <a href="{{ url_for('edit_user') }}" class="header-item" style="font-size: 15px;">{{ username }}</a>
                 <a href="{{ url_for('logout') }}" class="header-item">로그아웃</a>
                 {% else %}
+                <div class="header-item" style="font-size: 15px">(비회원)</div>
                 <a href="{{ url_for('login') }}" class="header-item">로그인</a>
                 <a href="{{ url_for('signup') }}" class="header-item">회원가입</a>
                 {% endif %}

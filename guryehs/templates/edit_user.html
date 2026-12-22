@@ -1,0 +1,130 @@
+{% extends "master.html" %}
+
+{% block css %}
+<style>
+    .edit-table {
+        width: 100%;
+        margin-bottom: 16px;
+    }
+    .edit-table, .edit-table th, .edit-table td {
+        border-color: #ccc;
+    }
+    .required-symbol {
+        color: red;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>회원정보 수정</h1>
+<a href="{{ url_for('change_password') }}">(비밀번호 변경)</a> <a href="#">(회원 탈퇴)</a>
+<table class="edit-table">
+    <colgroup>
+        <col style="width: 150px;">
+        <col>
+    </colgroup>
+    <tbody>
+        <tr>
+            <th>회원 구분 <span class="required-symbol">*</span></th>
+            <td>
+                {{ type_str }}
+                <ol>
+                    <li>재학생: 현재 구례고등학교에 <u>다니고 있는</u> 학생</li>
+                    <li>졸업생: 구례고등학교에 다녔다가, 구례고등학교에서 <u>졸업한</u> 학생</li>
+                    <li>전출생: 구례고등학교에 다녔다가, <u>전학, 자퇴 등 졸업 외 사유로 구례고 학생이 아니게 된 학생</u></li>
+                </ol>
+            </td>
+        </tr>
+        <tr>
+            <th>아이디 <span class="required-symbol">*</span></th>
+            <td>
+                {{ login_id }}
+            </td>
+        </tr>
+        <tr>
+            <th>성명 <span class="required-symbol">*</span></th>
+            <td>
+                {{ real_name }}
+            </td>
+        </tr>
+        {% if type == 1 %}
+        <tr>
+            <th>현재 학번 <span class="required-symbol">*</span></th>
+            <td>
+                {{ grade }}학년 {{ clas }}반 {{ no }}번
+            </td>
+        </tr>
+        {% elif type == 2 %}
+        <tr>
+            <th>졸업 연도 <span class="required-symbol">*</span></th>
+            <td>
+                {{ graduate_entrance_year }}년
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <th>입학 연도 <span class="required-symbol">*</span></th>
+            <td>
+                {{ graduate_entrance_year }}년
+            </td>
+        </tr>
+        {% endif %}
+        <tr>
+            <td colspan="2">
+                회원 구분, 성명, {% if type == 1%}현재 학번을{% elif type == 2 %}졸업 연도를{% else %}입학 연도를{% endif %} 변경하려면 관리자에게 문의해 주세요.<br>
+                (과거 학번, 성별, 생년월일은 문의 없이 직접 변경 가능합니다.)
+            </td>
+        </tr>
+        <tr>
+            <th>과거 학번</th>
+            <td>
+                <div>
+                    1학년
+                    <input type="number" name="old_class_1" min="1" max="4" {% if type == 1 and grade <= 1 %} disabled{% endif %}>반
+                    <input type="number" name="old_no_1" min="1" max="20" {% if type == 1 and grade <= 1 %} disabled{% endif %}>번
+                </div>
+                <div>
+                    2학년
+                    <input type="number" name="old_class_2" min="1" max="4" {% if type == 1 and grade <= 2 %} disabled{% endif %}>반
+                    <input type="number" name="old_no_2" min="1" max="20" {% if type == 1 and grade <= 2 %} disabled{% endif %}>번
+                </div>
+                <div>
+                    3학년
+                    <input type="number" name="old_class_3" min="1" max="4" {% if type == 1 %} disabled{% endif %}>반
+                    <input type="number" name="old_no_3" min="1" max="20" {% if type == 1 %} disabled{% endif %}>번
+                </div>
+                <div>
+                    각 학년별로 입력할 수 있으며, 한 학년에 대해 반과 번호 모두 입력하거나 입력하지 않아야 합니다.
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <th>성별</th>
+            <td>
+                <input type="radio" id="gender-0" name="gender" value="0" checked>
+                <label for="gender-0">선택 안함</label>
+                <input type="radio" id="gender-1" name="gender" value="1">
+                <label for="gender-1">남</label>
+                <input type="radio" id="gender-2" name="gender" value="2">
+                <label for="gender-2">여</label>
+            </td>
+        </tr>
+        <tr>
+            <th>생년월일</th>
+            <td>
+                <input type="number" name="birth_year" min="1900" max="2026">년
+                <input type="number" name="birth_month" min="1" max="12">월
+                <input type="number" name="birth_day" min="1" max="31">일
+                <div>
+                    월과 일은 모두 입력하거나 입력하지 않아야 합니다.<br>
+                    예: 아무것도 입력 안 함 (O), 연만 입력 (O), 월과 일만 입력 (O), 연월일 모두 입력 (O), <u>연과 월만 입력 (X)</u>
+                </div>
+            </td>
+        </tr>
+    </tbody>
+</table>
+{% endblock %}
+
+{% block js %}
+
+{% endblock %}

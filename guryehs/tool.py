@@ -179,14 +179,18 @@ def get_admin(user = None):
     if user is None: user = g.user
     if user is None: return 0
     return g.db.execute("SELECT admin FROM users WHERE id = ?", (user,)).fetchone()[0]
-def login_required(allow_non_accepted=False):
+def login_required(allow_non_accepted=False, allow_denied=False):
     def decorator(func):
         @wraps(func)
         def wrapper(*args, **kwargs):
             if g.user is None:
                 return redirect(url_for("login"))
-            if not allow_non_accepted and g.db.execute("SELECT accepted FROM users WHERE id = ?", (g.user,)).fetchone()[0] != 1:
-                return redirect(url_for("accept_status"))
+            if not (allow_non_accepted and allow_denied):
+                accepted = g.db.execute("SELECT accepted FROM users WHERE id = ?", (g.user,)).fetchone()[0]
+                if not allow_non_accepted and accepted == 0:
+                    return redirect(url_for("accept_status"))
+                if not allow_denied and accepted == 2:
+                    return redirect(url_for("accept_status"))
             return func(*args, **kwargs)
         return wrapper
     return decorator

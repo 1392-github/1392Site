@@ -1,0 +1,28 @@
+{% extends "master.html" %}
+
+{% block css %}
+
+{% endblock %}
+
+{% block content %}
+<h1>회원 탈퇴</h1>
+회원 탈퇴 시 기본적으로 30일간 동일인이 재가입이 불가능하나, 예외적으로 다음의 경우 재가입 시간 제한이 적용되지 않습니다.
+<ol>
+    <li>가입 승인 전 또는 반려된 상태에서 탈퇴(신청 취소)하는 경우</li>
+    <li>가입 승인 후 7일이 지나지 않았으면서 아무런 활동(글 및 댓글 작성)을 하지 않았을 경우</li>
+</ol>
+{% if no_cooltime %}
+현재 당신의 계정은 탈퇴할 경우 재가입 시간 제한이 적용되지 않습니다.
+{% else %}
+현재 탈퇴 시 30일간 동일인이 재가입이 불가하며, 이를 위하여 탈퇴한 사용자의 이름과 현재 학번(재학생)/졸업 연도(졸업생)/입학 연도(전출생)을 30일간 일방향 암호화하여 저장합니다.
+{% endif %}
+<form method="post">
+    비밀번호를 입력해 주세요.
+    <input type="password" name="password">
+    <input type="submit" class="danger-button" value="탈퇴">
+</form>
+{% endblock %}
+
+{% block js %}
+
+{% endblock %}
