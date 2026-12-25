@@ -30,3 +30,8 @@ CREATE TABLE IF NOT EXISTS "withdraw_resignup_block" (
 	"user"	TEXT NOT NULL,
 	"expired"	INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS "visits" (
+	"date"	INTEGER,
+	"value"	INTEGER NOT NULL,
+	PRIMARY KEY("date")
+);

@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 import os
 import sqlite3
 import re
@@ -24,11 +24,28 @@ app.secret_key = os.getenv("GURYEHS_SECRET_KEY")
 app.config["SESSION_COOKIE_NAME"] = "guryehs_session"
 app.config["SESSION_COOKIE_PATH"] = "/guryehs"
 
+visitor = {}
+visits_day = 1
+
 @app.before_request
 def before_request():
+    global visitor, visits_day
     if request.endpoint == "static": return
     g.db = tool.connect()
     g.user = session["id"] if "id" in session else None
+    time = tool.get_utime()
+    for i in list(visitor.keys()):
+        if time - visitor[i] >= 600:
+            del visitor[i]
+    visits_day = date.today().toordinal()
+    if tool.get_admin() < 1:
+        if g.user is None:
+            key = request.remote_addr
+        else:
+            key = g.user
+        if key not in visitor:
+            g.db.execute("INSERT INTO visits (date, value) VALUES(?,1) ON CONFLICT(date) DO UPDATE SET value = value + 1 ", (visits_day,))
+        visitor[key] = time
 @app.teardown_request
 def teardown_request(e):
     if hasattr(g, "db"):
@@ -62,10 +79,11 @@ def main():
     graduate_count = g.db.execute("SELECT COUNT(*) FROM users WHERE accepted = 1 AND type = 2").fetchone()[0]
     exit_count = g.db.execute("SELECT COUNT(*) FROM users WHERE accepted = 1 AND type = 3").fetchone()[0]
     accepted = 1 if g.user is None else g.db.execute("SELECT accepted FROM users WHERE id = ?", (g.user,)).fetchone()[0]
+    visits = g.db.execute("SELECT COALESCE(MAX(value), 0) FROM visits WHERE date = ?", (visits_day,)).fetchone()[0]
     return render_template("main.html", meal = tool.meal, timetables = tool.timetables, schedules = tool.schedules,
                            student_count = student_count, total_count = total_count, grade_1_count = grade_1_count,
                            grade_2_count = grade_2_count, grade_3_count = grade_3_count, graduate_count = graduate_count,
-                           exit_count = exit_count, total_student = 217, accepted = accepted)
+                           exit_count = exit_count, total_student = 217, visits = visits, accepted = accepted)
 @app.route("/login", methods = ["GET", "POST"])
 def login():
     if request.method == "POST":
