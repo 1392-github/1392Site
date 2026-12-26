@@ -72,6 +72,18 @@ def context_processor():
         args["login"] = True
         args["admin_level"] = admin_level
     return args
+@app.errorhandler(400)
+def error_400(_):
+    return tool.error("잘못된 방법으로 들어갔습니다.", 400, "400")
+@app.errorhandler(403)
+def error_403(_):
+    return tool.error("아쉽게도, 당신은 여기 들어갈 권한이 없습니다.", 403, "403")
+@app.errorhandler(404)
+def error_404(_):
+    return tool.error("그런 페이지는 없습니다.", 404, "404")
+@app.errorhandler(500)
+def error_500(_):
+    return tool.error("무언가 문제가 있습니다. 관리자에게 문의해주세요.", 500, "500")
 @app.route("/")
 def main():
     tool.update_neis_api()
