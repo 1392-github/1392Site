@@ -20,6 +20,7 @@ c.close()
 conn.close()
 g = cast(tool.MyGlobals, _g)
 id_rule = re.compile(r"[A-Za-z0-9가-힣_]{1,16}")
+bot_pattern = re.compile(r'bot|crawl|spider|slurp|mediapartners|facebookexternalhit|yeti|daumoa|bing|baidu|duckduckgo|curl|wget|python-requests|httpclient|axios|go-http-client|headless|kakaotalk-scrap', re.IGNORECASE)
 app.secret_key = os.getenv("GURYEHS_SECRET_KEY")
 app.config["SESSION_COOKIE_NAME"] = "guryehs_session"
 app.config["SESSION_COOKIE_PATH"] = "/guryehs"
@@ -37,14 +38,17 @@ def before_request():
     for i in list(visitor.keys()):
         if time - visitor[i] >= 600:
             del visitor[i]
-    visits_day = date.today().toordinal()
-    if tool.get_admin() < 1:
+    today = date.today().toordinal()
+    if today != visits_day:
+        visits_day = today
+        g.db.executemany("INSERT INTO visits (date, value) VALUES(?,0)", ((x,) for x in range(g.db.execute("SELECT MAX(date) FROM visits").fetchone()[0]+1, visits_day+1)))
+    if tool.get_admin() < 1 and not bot_pattern.search(request.user_agent.string):
         if g.user is None:
             key = request.remote_addr
         else:
             key = g.user
         if key not in visitor:
-            g.db.execute("INSERT INTO visits (date, value) VALUES(?,1) ON CONFLICT(date) DO UPDATE SET value = value + 1 ", (visits_day,))
+            g.db.execute("UPDATE visits SET value = value + 1 WHERE date = ?", (visits_day,))
         visitor[key] = time
 @app.teardown_request
 def teardown_request(e):
@@ -299,3 +303,9 @@ def withdraw():
         session.clear()
         return redirect(url_for("main"))
     return render_template("withdraw.html", no_cooltime = no_cooltime)
+@app.route("/visits")
+def visits():
+    visits = g.db.execute("SELECT date, value FROM visits ORDER BY date").fetchall()
+    dates = [date.fromordinal(x[0]).strftime("%Y-%m-%d") for x in visits]
+    values = [x[1] for x in visits]
+    return render_template("visits.html", dates = dates, values = values)
