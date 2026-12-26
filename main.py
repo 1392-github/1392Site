@@ -34,6 +34,9 @@ def update():
             r = p.communicate()[0]
             return render_template("update_result.html", password = request.form["password"], result = r.decode("utf-8"))
     return render_template("update.html")
+@root_app.route("/robots.txt")
+def robots():
+    return send_file("robots.txt")
 
 if __name__ == "__main__":
     guryehs.debug = True

@@ -1,0 +1,12 @@
+User-agent: *
+
+# 공통
+Allow: /
+Disallow: /update
+
+# 구례고학생들
+Disallow: /guryehs/admin
+Disallow: /guryehs/login
+Disallow: /guryehs/logout
+Disallow: /guryehs/signup
+Disallow: /guryehs/member
