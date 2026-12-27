@@ -40,6 +40,9 @@ def robots():
 @root_app.route("/googleffd35452540a72dc.html")
 def google_search_console():
     return "google-site-verification: googleffd35452540a72dc.html"
+@root_app.route("/w/<path:name>")
+def redirect_chounwiki(name):
+    return redirect("https://1392year1.pythonanywhere.com/w/" + name, 301)
 
 if __name__ == "__main__":
     guryehs.debug = True
