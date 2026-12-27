@@ -37,6 +37,9 @@ def update():
 @root_app.route("/robots.txt")
 def robots():
     return send_file("robots.txt")
+@root_app.route("/googleffd35452540a72dc.html")
+def google_search_console():
+    return "google-site-verification: googleffd35452540a72dc.html"
 
 if __name__ == "__main__":
     guryehs.debug = True
