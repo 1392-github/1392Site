@@ -1,4 +1,5 @@
 from datetime import date, datetime, timedelta
+import calendar
 import os
 import sqlite3
 import re
@@ -161,12 +162,20 @@ def signup():
                 no = None
         if id_rule.fullmatch(request.form["id"]) is None: abort(400)
         if g.db.execute("SELECT EXISTS (SELECT 1 FROM users WHERE login_id = ?)", (request.form["id"],)).fetchone()[0]: abort(400)
-        if tool.check_form_empty("old_class_1") != tool.check_form_empty("old_no_1"): abort(400)
-        if tool.check_form_empty("old_class_2") != tool.check_form_empty("old_no_2"): abort(400)
-        if tool.check_form_empty("old_class_3") != tool.check_form_empty("old_no_3"): abort(400)
+        has_old_1 = tool.check_form_empty("old_class_1")
+        has_old_2 = tool.check_form_empty("old_class_2")
+        has_old_3 = tool.check_form_empty("old_class_3")
+        if has_old_1 != tool.check_form_empty("old_no_1"): abort(400)
+        if has_old_2 != tool.check_form_empty("old_no_2"): abort(400)
+        if has_old_3 != tool.check_form_empty("old_no_3"): abort(400)
+        if user_type == 1:
+            has_old_1 = grade > 1
+            has_old_2 = grade > 2
+            has_old_3 = False
         gender = request.form.get("gender", 0, type=int)
         if gender < 0 or gender > 2: abort(400)
-        if tool.check_form_empty("birth_month") != tool.check_form_empty("birth_day"): abort(400)
+        has_birthday = tool.check_form_empty("birth_month")
+        if has_birthday != tool.check_form_empty("birth_day"): abort(400)
         verify_type = request.form.get("verify_type", 0, type=int)
         time = tool.get_utime()
         user_extra = [
@@ -187,7 +196,47 @@ def signup():
             case _:
                 abort(400)
         if "agree_collect_privacy_option" in request.form:
-            pass # TODO: 개인정보 선택항목 저장
+            if has_old_1:
+                old_class_1 = request.form.get("old_class_1", 0, type=int)
+                old_no_1 = request.form.get("old_no_1", 0, type=int)
+                if old_class_1 < 1 or old_class_1 > 4 or old_no_1 < 1 or old_no_1 > 20:
+                    abort(400)
+                user_extra.append(("old_class_1", old_class_1))
+                user_extra.append(("old_no_1", old_no_1))
+            if has_old_2:
+                old_class_2 = request.form.get("old_class_2", 0, type=int)
+                old_no_2 = request.form.get("old_no_2", 0, type=int)
+                if old_class_2 < 1 or old_class_2 > 4 or old_no_2 < 1 or old_no_2 > 20:
+                    abort(400)
+                user_extra.append(("old_class_2", old_class_2))
+                user_extra.append(("old_no_2", old_no_2))
+            if has_old_3:
+                old_class_3 = request.form.get("old_class_3", 0, type=int)
+                old_no_3 = request.form.get("old_no_3", 0, type=int)
+                if old_class_3 < 1 or old_class_3 > 4 or old_no_3 < 1 or old_no_3 > 20:
+                    abort(400)
+                user_extra.append(("old_class_3", old_class_3))
+                user_extra.append(("old_no_3", old_no_3))
+            birth_year = request.form.get("birth_year", 0, type=int)
+            if birth_year != 0:
+                if birth_year < 1900 or birth_year > 2099:
+                    abort(400)
+                user_extra.append(("birth_year", birth_year))
+            if has_birthday:
+                birth_month = request.form.get("birth_month", 0, type=int)
+                birth_day = request.form.get("birth_day", 0, type=int)
+                if birth_month < 1 or birth_month > 12:
+                    abort(400)
+                if birth_day < 1 or birth_day > calendar.monthrange(birth_year if birth_year else 2024, birth_month)[1]: abort(400)
+                user_extra.append(("birth_month", birth_month))
+                user_extra.append(("birth_day", birth_day))
+            gender = request.form.get("gender", 0, type=int)
+            if gender < 0 or gender > 2:
+                abort(400)
+            if gender != 0:
+                user_extra.append(("gender", gender))
+            if has_old_1 or has_old_2 or has_old_3 or birth_year != 0 or has_birthday or gender != 0:
+                agrees.append("give_privacy_option_261218")
         c = g.db.cursor()
         c.execute("""INSERT INTO users (login_id, password, real_name, accepted, type, grade, class_no, student_no,
                   graduate_entrance_year, admin) VALUES(?,?,?,0,?,?,?,?,?,0)""", (request.form["id"],

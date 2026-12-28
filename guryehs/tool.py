@@ -168,7 +168,7 @@ def set_user_extras(user: int, items: list[tuple[str, str]] | dict[str, str]):
         items = items.items()
     c = g.db.cursor()
     c.executemany("INSERT INTO user_extras (user_id, key, value) VALUES(?,?,?) ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value",
-              ((user, x[0], x[1]) for x in items))
+              ((user, x[0], str(x[1])) for x in items))
 def delete_user_extra(user: int, key: str):
     g.db.execute("DELETE FROM user_extras WHERE user_id = ? AND key = ?", (user, key))
 def delete_user_extras(user: int, keys: list[str]):
