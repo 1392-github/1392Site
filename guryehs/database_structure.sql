@@ -35,3 +35,9 @@ CREATE TABLE IF NOT EXISTS "visits" (
 	"value"	INTEGER NOT NULL,
 	PRIMARY KEY("date")
 );
+CREATE TABLE IF NOT EXISTS "user_agrees" (
+	"user_id"	INTEGER,
+	"type"	INTEGER,
+	"agree"	INTEGER NOT NULL,
+	PRIMARY KEY("type","user_id")
+);

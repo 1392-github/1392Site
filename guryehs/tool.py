@@ -209,3 +209,13 @@ def get_username(id = None):
     if id == None:
         id = g.user
     return g.db.execute("SELECT login_id FROM users WHERE id = ?", (id,)).fetchone()[0]
+def get_agree(user: int, type: int) -> bool:
+    f = g.db.execute("SELECT agree FROM user_agrees WHERE user_id = ? AND type = ?", (user, type)).fetchone()
+    if f is None:
+        return False
+    return bool(f[0])
+def set_agree(user: int, type: int, agree: bool):
+    if agree == get_agree(user, type):
+        return
+    g.db.execute("INSERT INTO user_agrees (user_id, type, agree) VALUES(?,?,?) ON CONFLICT(user_id, type) DO UPDATE SET agree = excluded.agree", (user, type, int(agree)))
+    g.db.execute("INSERT INTO user_agree_logs (user_id, type, agree, time) VALUES(?,?,?,?)", (user, type, int(agree), get_utime()))

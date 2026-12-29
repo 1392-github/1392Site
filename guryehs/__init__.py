@@ -162,20 +162,20 @@ def signup():
                 no = None
         if id_rule.fullmatch(request.form["id"]) is None: abort(400)
         if g.db.execute("SELECT EXISTS (SELECT 1 FROM users WHERE login_id = ?)", (request.form["id"],)).fetchone()[0]: abort(400)
-        has_old_1 = tool.check_form_empty("old_class_1")
-        has_old_2 = tool.check_form_empty("old_class_2")
-        has_old_3 = tool.check_form_empty("old_class_3")
-        if has_old_1 != tool.check_form_empty("old_no_1"): abort(400)
-        if has_old_2 != tool.check_form_empty("old_no_2"): abort(400)
-        if has_old_3 != tool.check_form_empty("old_no_3"): abort(400)
+        has_old_1 = not tool.check_form_empty("old_class_1")
+        has_old_2 = not tool.check_form_empty("old_class_2")
+        has_old_3 = not tool.check_form_empty("old_class_3")
+        if has_old_1 != (not tool.check_form_empty("old_no_1")): abort(400)
+        if has_old_2 != (not tool.check_form_empty("old_no_2")): abort(400)
+        if has_old_3 != (not tool.check_form_empty("old_no_3")): abort(400)
         if user_type == 1:
-            has_old_1 = grade > 1
-            has_old_2 = grade > 2
+            if grade <= 1: has_old_1 = False
+            if grade <= 2: has_old_2 = False
             has_old_3 = False
         gender = request.form.get("gender", 0, type=int)
         if gender < 0 or gender > 2: abort(400)
-        has_birthday = tool.check_form_empty("birth_month")
-        if has_birthday != tool.check_form_empty("birth_day"): abort(400)
+        has_birthday = not tool.check_form_empty("birth_month")
+        if has_birthday != (not tool.check_form_empty("birth_day")): abort(400)
         verify_type = request.form.get("verify_type", 0, type=int)
         time = tool.get_utime()
         user_extra = [
@@ -235,15 +235,15 @@ def signup():
                 abort(400)
             if gender != 0:
                 user_extra.append(("gender", gender))
-            if has_old_1 or has_old_2 or has_old_3 or birth_year != 0 or has_birthday or gender != 0:
-                agrees.append("give_privacy_option_261218")
+            agrees.append("give_privacy_option_261218")
         c = g.db.cursor()
         c.execute("""INSERT INTO users (login_id, password, real_name, accepted, type, grade, class_no, student_no,
                   graduate_entrance_year, admin) VALUES(?,?,?,0,?,?,?,?,?,0)""", (request.form["id"],
                   tool.hasher.hash(request.form["password"]), request.form["real_name"], user_type, grade, clas, no, graduate_entrance_year))
         id = c.lastrowid
         tool.set_user_extras(id, user_extra)
-        c.executemany("INSERT INTO user_agree_logs (user_id, type, agree, time) VALUES(?,?,1,?)", ((id, x, time) for x in agrees))
+        for i in agrees:
+            tool.set_agree(id, i, True)
         if verify_type == 2:
             verify_file.save(os.path.join(app.root_path, "verify_file", str(id)))
         session["id"] = id
@@ -324,12 +324,97 @@ def policy():
 def privacy():
     # 임시 라우터, 추후 게시판으로 전환 예정
     return render_template("privacy.html")
-@app.route("/member/edit_user")
+@app.route("/member/edit_user", methods = ["GET", "POST"])
 @tool.login_required(allow_non_accepted=True)
 def edit_user():
+    if request.method == "POST":
+        if "agree_collect_privacy_option" in request.form:
+            user_type = g.db.execute("SELECT type FROM users WHERE id = ?", (g.user,))
+            has_old_1 = not tool.check_form_empty("old_class_1")
+            has_old_2 = not tool.check_form_empty("old_class_2")
+            has_old_3 = not tool.check_form_empty("old_class_3")
+            if has_old_1 != (not tool.check_form_empty("old_no_1")): abort(400)
+            if has_old_2 != (not tool.check_form_empty("old_no_2")): abort(400)
+            if has_old_3 != (not tool.check_form_empty("old_no_3")): abort(400)
+            if user_type == 1:
+                if grade <= 1: has_old_1 = False
+                if grade <= 2: has_old_2 = False
+                has_old_3 = False
+            gender = request.form.get("gender", 0, type=int)
+            if gender < 0 or gender > 2: abort(400)
+            has_birthday = not tool.check_form_empty("birth_month")
+            if has_birthday != (not tool.check_form_empty("birth_day")): abort(400)
+            user_extra = []
+            delete_user_extra = []
+            if has_old_1:
+                old_class_1 = request.form.get("old_class_1", 0, type=int)
+                old_no_1 = request.form.get("old_no_1", 0, type=int)
+                if old_class_1 < 1 or old_class_1 > 4 or old_no_1 < 1 or old_no_1 > 20:
+                    abort(400)
+                user_extra.append(("old_class_1", old_class_1))
+                user_extra.append(("old_no_1", old_no_1))
+            else:
+                delete_user_extra.append("old_class_1")
+                delete_user_extra.append("old_no_1")
+            if has_old_2:
+                old_class_2 = request.form.get("old_class_2", 0, type=int)
+                old_no_2 = request.form.get("old_no_2", 0, type=int)
+                if old_class_2 < 1 or old_class_2 > 4 or old_no_2 < 1 or old_no_2 > 20:
+                    abort(400)
+                user_extra.append(("old_class_2", old_class_2))
+                user_extra.append(("old_no_2", old_no_2))
+            else:
+                delete_user_extra.append("old_class_2")
+                delete_user_extra.append("old_no_2")
+            if has_old_3:
+                old_class_3 = request.form.get("old_class_3", 0, type=int)
+                old_no_3 = request.form.get("old_no_3", 0, type=int)
+                if old_class_3 < 1 or old_class_3 > 4 or old_no_3 < 1 or old_no_3 > 20:
+                    abort(400)
+                user_extra.append(("old_class_3", old_class_3))
+                user_extra.append(("old_no_3", old_no_3))
+            else:
+                delete_user_extra.append("old_class_3")
+                delete_user_extra.append("old_no_3")
+            birth_year = request.form.get("birth_year", 0, type=int)
+            if birth_year == 0:
+                delete_user_extra.append("birth_year")
+            else:
+                if birth_year < 1900 or birth_year > 2099:
+                    abort(400)
+                user_extra.append(("birth_year", birth_year))
+            if has_birthday:
+                birth_month = request.form.get("birth_month", 0, type=int)
+                birth_day = request.form.get("birth_day", 0, type=int)
+                if birth_month < 1 or birth_month > 12:
+                    abort(400)
+                if birth_day < 1 or birth_day > calendar.monthrange(birth_year if birth_year else 2024, birth_month)[1]: abort(400)
+                user_extra.append(("birth_month", birth_month))
+                user_extra.append(("birth_day", birth_day))
+            else:
+                delete_user_extra.append("birth_month")
+                delete_user_extra.append("birth_day")
+            gender = request.form.get("gender", 0, type=int)
+            if gender < 0 or gender > 2:
+                abort(400)
+            if gender == 0:
+                delete_user_extra.append("gender")
+            else:
+                user_extra.append(("gender", gender))
+            tool.set_user_extras(g.user, user_extra)
+            tool.set_agree(g.user, "give_privacy_option_261218", True)
+        else:
+            delete_user_extra = ["old_class_1", "old_no_1", "old_class_2", "old_no_2", "old_class_3", "old_no_3", "gender", "birth_year", "birth_month", "birth_day"]
+            tool.set_agree(g.user, "give_privacy_option_261218", False)
+        tool.delete_user_extras(g.user, delete_user_extra)
     login_id, real_name, type, grade, clas, no, graduate_entrance_year = g.db.execute("SELECT login_id, real_name, type, grade, class_no, student_no, graduate_entrance_year FROM users WHERE id = ?", (g.user,)).fetchone()
+    e = tool.get_user_extras(g.user, ["old_class_1", "old_no_1", "old_class_2", "old_no_2", "old_class_3", "old_no_3", "gender", "birth_year", "birth_month", "birth_day"])
     return render_template("edit_user.html", login_id=login_id, real_name=real_name, grade=grade, type=type,
-                           type_str=tool.user_types[type], clas=clas, no=no, graduate_entrance_year=graduate_entrance_year)
+                           type_str=tool.user_types[type], clas=clas, no=no, graduate_entrance_year=graduate_entrance_year,
+                           old_class_1=e.get("old_class_1", ""), old_class_2=e.get("old_class_2", ""), old_class_3=e.get("old_class_3", ""),
+                           old_no_1=e.get("old_no_1", ""), old_no_2=e.get("old_no_2", ""), old_no_3=e.get("old_no_3", ""),
+                           gender=e.get("gender", "0"), birth_year=e.get("birth_year", ""), birth_month=e.get("birth_month", ""),
+                           birth_day=e.get("birth_day", ""), agree=tool.get_agree(g.user, "give_privacy_option_261218"))
 @app.route("/member/edit_user/change_password", methods = ["GET", "POST"])
 @tool.login_required(allow_non_accepted=True)
 def change_password():
