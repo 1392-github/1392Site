@@ -30,9 +30,13 @@ def update():
                           headers={"Authorization": "Token " + os.getenv("API_TOKEN")})
             return redirect("/")
         else:
-            p = subprocess.Popen(["git", "pull", "origin", "main"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-            r = p.communicate()[0]
-            return render_template("update_result.html", password = request.form["password"], result = r.decode("utf-8"))
+            if "force" in request.form:
+                r = subprocess.Popen(["git", "fetch", "origin", "main"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT).communicate()[0].decode("utf-8")
+                return render_template("update_result.html", password = request.form["password"], result =
+                                                       r + "\n" + subprocess.Popen(["git", "reset", "--hard", "origin/main"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT).communicate()[0].decode("utf-8"))
+            else:
+                return render_template("update_result.html", password = request.form["password"], result =
+                                       subprocess.Popen(["git", "pull", "origin", "main"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT).communicate()[0].decode("utf-8"))
     return render_template("update.html")
 @root_app.route("/robots.txt")
 def robots():
