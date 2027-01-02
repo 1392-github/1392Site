@@ -39,5 +39,6 @@ CREATE TABLE IF NOT EXISTS "user_agrees" (
 	"user_id"	INTEGER,
 	"type"	INTEGER,
 	"agree"	INTEGER NOT NULL,
+	FOREIGN KEY("user_id") REFERENCES "users"("id") ON DELETE CASCADE,
 	PRIMARY KEY("type","user_id")
 );
